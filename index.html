@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PitchMind — Soccer Quiz Arena</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    :root {
+      --md-surface: #0e1318;
+      --md-surface-container-low: #151c23;
+      --md-surface-container: #1b232b;
+      --md-surface-container-high: #222c36;
+      --md-outline-variant: rgba(148, 163, 184, 0.16);
+      --md-primary: #34d399;
+      --md-on-primary: #022c22;
+      --md-primary-container: rgba(16, 185, 129, 0.16);
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--md-surface);
+      color: #e6edf3;
+    }
+    .pitch-bg {
+      background-image:
+        radial-gradient(ellipse 75% 45% at 50% -5%, rgba(52, 211, 153, 0.12) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 35% at 90% 10%, rgba(56, 189, 248, 0.06) 0%, transparent 60%);
+    }
+    .md-card {
+      background-color: var(--md-surface-container-low);
+      border: 1px solid var(--md-outline-variant);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28), 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .md-tonal-well {
+      background-color: var(--md-surface-container);
+      border: 1px solid var(--md-outline-variant);
+    }
+    .md-btn-tonal {
+      background-color: var(--md-surface-container-high);
+      border: 1px solid var(--md-outline-variant);
+      transition: background-color 0.18s cubic-bezier(0.2, 0, 0, 1), transform 0.14s ease, box-shadow 0.18s ease;
+    }
+    .md-btn-tonal:hover:not(:disabled) {
+      background-color: #2a3642;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    .md-btn-tonal:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen pitch-bg antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Top App Bar (Material Design 3) -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0e1318]/90 backdrop-blur-lg">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-400/15 border border-emerald-400/25 text-emerald-300 shadow-sm">
+          <i data-lucide="trophy" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white leading-none">PitchMind</h1>
+          <p class="text-xs font-medium text-slate-400 mt-1">Soccer Trivia Arena · 2026 Edition</p>
+        </div>
+      </div>
+
+      <!-- Mode Segmented Pill Bar -->
+      <nav id="mode-tabs" class="flex flex-wrap items-center gap-1.5 rounded-full bg-[#151c23] p-1.5 border border-white/10" role="tablist">
+        <button data-mode="country" class="mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+          <i data-lucide="flag" class="h-4 w-4"></i>
+          <span>Country Players</span>
+        </button>
+        <button data-mode="club" class="mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+          <i data-lucide="shield" class="h-4 w-4"></i>
+          <span>Club Players</span>
+        </button>
+        <button data-mode="seriea" class="mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+          <i data-lucide="award" class="h-4 w-4"></i>
+          <span>Serie A</span>
+        </button>
+        <button data-mode="top5" class="mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
+          <i data-lucide="globe" class="h-4 w-4"></i>
+          <span>Top 5 Leagues</span>
+        </button>
+      </nav>
+
+      <!-- Right Status Chips -->
+      <div class="flex items-center gap-2.5">
+        <div class="hidden sm:flex items-center gap-2 rounded-full md-tonal-well px-4 py-2 text-xs">
+          <i data-lucide="flame" class="h-4 w-4 text-amber-400"></i>
+          <span class="text-slate-400 font-medium">Streak</span>
+          <span id="streak-display" class="font-bold text-amber-300 tabular-nums text-sm">0</span>
+        </div>
+        <button id="mute-btn" title="Toggle Sound Effects" class="p-2.5 rounded-full md-btn-tonal text-slate-200 hover:text-white">
+          <i id="mute-icon" data-lucide="volume-2" class="h-4 w-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-5 sm:px-8 py-8 sm:py-10 space-y-8">
+
+    <!-- Active Quiz Hero / Controls Card (M3 Elevated Surface) -->
+    <section class="md-card rounded-[28px] p-6 sm:p-8">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="flex items-start gap-4 sm:gap-5">
+          <div id="challenge-badge" class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-400/15 border border-emerald-400/25 text-3xl shadow-inner">
+            ⚽
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span id="challenge-kicker" class="text-xs font-bold uppercase tracking-wider text-emerald-300">Scenario 1 · National Team</span>
+              <span id="best-badge" class="text-xs font-semibold px-3 py-0.5 rounded-full bg-emerald-400/10 text-emerald-200 border border-emerald-400/25 hidden">Best: —</span>
+            </div>
+            <h2 id="challenge-title" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">Name 10 Players from France</h2>
+            <p id="challenge-subtitle" class="text-sm text-slate-400 mt-1.5 leading-relaxed">Eligible window: 2006–2026 (2 decades back) · Typo-tolerant matching active</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-5 rounded-2xl md-tonal-well px-6 py-3.5">
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Progress</div>
+              <div class="text-xl font-extrabold text-white tabular-nums mt-0.5">
+                <span id="score-current" class="text-emerald-300">0</span>
+                <span class="text-slate-500 mx-0.5">/</span>
+                <span id="score-target">10</span>
+              </div>
+            </div>
+            <div class="h-9 w-px bg-white/10"></div>
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Time</div>
+              <div id="timer-display" class="text-xl font-bold text-slate-100 tabular-nums mt-0.5">00:00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M3 Linear Progress Indicator -->
+      <div class="mt-6 h-2.5 w-full rounded-full bg-[#0e1318] overflow-hidden border border-white/10">
+        <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Config & Action Toolbar -->
+      <div class="mt-6 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+        <div id="player-settings" class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2 md-tonal-well rounded-full px-4 py-2">
+            <label for="decades-select" class="text-xs font-medium text-slate-400">Decades back:</label>
+            <select id="decades-select" class="bg-transparent text-xs font-bold text-emerald-300 focus:outline-none cursor-pointer">
+              <option value="1" class="bg-[#1b232b]">1 Decade (2016–2026)</option>
+              <option value="2" selected class="bg-[#1b232b]">2 Decades (2006–2026)</option>
+              <option value="3" class="bg-[#1b232b]">3 Decades (1996–2026)</option>
+              <option value="4" class="bg-[#1b232b]">4 Decades (1986–2026)</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2 md-tonal-well rounded-full px-4 py-2">
+            <label for="target-select" class="text-xs font-medium text-slate-400">Target:</label>
+            <select id="target-select" class="bg-transparent text-xs font-bold text-emerald-300 focus:outline-none cursor-pointer">
+              <option value="5" class="bg-[#1b232b]">5 players</option>
+              <option value="10" selected class="bg-[#1b232b]">10 players</option>
+              <option value="15" class="bg-[#1b232b]">15 players</option>
+              <option value="20" class="bg-[#1b232b]">20 players</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2 md-tonal-well rounded-full px-4 py-2">
+            <label for="entity-select" class="text-xs font-medium text-slate-400">Pick:</label>
+            <select id="entity-select" class="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer max-w-[170px]"></select>
+          </div>
+
+          <button id="random-btn" class="px-4 py-2 rounded-full bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-400/30 text-emerald-200 text-xs font-semibold transition-all flex items-center gap-2">
+            <i data-lucide="shuffle" class="h-3.5 w-3.5"></i>
+            <span>Randomize</span>
+          </button>
+        </div>
+
+        <div id="seriea-settings" class="hidden flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-400 mr-1.5">Level:</span>
+          <div class="flex flex-wrap items-center gap-1 rounded-full bg-[#0e1318] p-1 border border-white/10">
+            <button data-level="1" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 1 · 2020–2026</button>
+            <button data-level="2" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 2 · 2010–2026</button>
+            <button data-level="3" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 3 · 2000–2026</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 ml-auto">
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none px-3.5 py-2 rounded-full hover:bg-white/5 transition-colors">
+            <input id="instant-toggle" type="checkbox" checked class="accent-emerald-400 rounded cursor-pointer h-4 w-4" />
+            <span>Auto-accept exact</span>
+          </label>
+          <button id="hint-btn" class="px-4 py-2 rounded-full md-btn-tonal text-slate-100 text-xs font-semibold flex items-center gap-2">
+            <i data-lucide="lightbulb" class="h-3.5 w-3.5 text-amber-300"></i>
+            <span>Hint</span>
+          </button>
+          <button id="giveup-btn" class="px-4 py-2 rounded-full md-btn-tonal hover:bg-rose-950/70 hover:border-rose-500/40 text-slate-100 hover:text-rose-200 text-xs font-semibold flex items-center gap-2">
+            <i data-lucide="eye" class="h-3.5 w-3.5"></i>
+            <span>Give Up</span>
+          </button>
+          <button id="reset-btn" class="px-4 py-2 rounded-full md-btn-tonal text-slate-100 text-xs font-semibold flex items-center gap-2">
+            <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- M3 Search / Input Bar -->
+      <form id="guess-form" class="mt-6 relative" autocomplete="off">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 pointer-events-none"></i>
+            <input
+              id="guess-input"
+              type="text"
+              placeholder="Type a club or player name..."
+              class="w-full rounded-full bg-[#0e1318] border border-white/15 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-400/15 pl-12 pr-5 py-3.5 text-sm sm:text-base text-white placeholder-slate-500 outline-none transition-all shadow-inner"
+            />
+          </div>
+          <button
+            type="submit"
+            id="submit-btn"
+            class="px-7 py-3.5 rounded-full bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98] text-[#022c22] font-bold text-sm transition-all shrink-0 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
+          >
+            <span>Guess</span>
+            <i data-lucide="corner-down-left" class="h-4 w-4"></i>
+          </button>
+        </div>
+      </form>
+
+      <!-- Feedback Banner -->
+      <div id="feedback-bar" class="mt-3.5 min-h-[24px] flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+        <span id="feedback-text" class="text-slate-400">Type a name and press Enter. Accents and minor typos are automatically handled.</span>
+        <span id="pool-info" class="text-slate-400 font-medium tabular-nums"></span>
+      </div>
+    </section>
+
+    <!-- Completion / Summary Banner -->
+    <section id="result-banner" class="hidden rounded-[24px] bg-gradient-to-r from-emerald-950/90 to-[#1b232b] border border-emerald-400/35 p-6 sm:p-7 animate-pop shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div class="flex items-center gap-4">
+          <div id="result-icon" class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400/20 text-2xl">🏆</div>
+          <div>
+            <h3 id="result-title" class="text-xl font-extrabold text-white">Full Time!</h3>
+            <p id="result-desc" class="text-sm text-emerald-100/80 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="play-again-btn" class="px-5 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-[#022c22] font-bold text-xs sm:text-sm transition-colors">
+            Play Again
+          </button>
+          <button id="next-random-btn" class="px-5 py-2.5 rounded-full md-btn-tonal text-white font-semibold text-xs sm:text-sm">
+            Next Random
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Quiz Board -->
+    <section id="quiz-board" class="space-y-6"></section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO SYNTHESIZER
+    // =========================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+      function getCtx() {
+        if (!ctx && typeof window !== 'undefined') {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+      function playTone(freq, dur, type = 'sine', gainVal = 0.08, delay = 0) {
+        if (muted) return;
+        const c = getCtx();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, c.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(c.currentTime + delay);
+        osc.stop(c.currentTime + delay + dur);
+      }
+      return {
+        correct() { playTone(587.33, 0.12, 'triangle', 0.09, 0); playTone(880, 0.18, 'triangle', 0.09, 0.07); },
+        typo() { playTone(523.25, 0.11, 'triangle', 0.08, 0); playTone(659.25, 0.16, 'triangle', 0.08, 0.08); },
+        miss() { playTone(180, 0.14, 'sawtooth', 0.04, 0); },
+        win() {
+          playTone(523.25, 0.14, 'triangle', 0.1, 0);
+          playTone(659.25, 0.14, 'triangle', 0.1, 0.1);
+          playTone(783.99, 0.14, 'triangle', 0.1, 0.2);
+          playTone(1046.5, 0.35, 'triangle', 0.11, 0.3);
+        },
+        toggleMute() { muted = !muted; return muted; },
+        isMuted() { return muted; }
+      };
+    })();
+
+    // =========================================================================
+    // 2. TYPO-TOLERANT FUZZY MATCHING ENGINE
+    // =========================================================================
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .replace(/ø/g, 'o')
+        .replace(/ł/g, 'l')
+        .replace(/ß/g, 'ss')
+        .replace(/æ/g, 'ae')
+        .replace(/œ/g, 'oe')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[-'’.]/g, ' ')
+        .replace(/[^a-z0-9\s]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function damerauLevenshtein(a, b) {
+      const la = a.length, lb = b.length;
+      if (la === 0) return lb;
+      if (lb === 0) return la;
+      const d = Array.from({ length: la + 1 }, () => new Array(lb + 1).fill(0));
+      for (let i = 0; i <= la; i++) d[i][0] = i;
+      for (let j = 0; j <= lb; j++) d[0][j] = j;
+      for (let i = 1; i <= la; i++) {
+        for (let j = 1; j <= lb; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          d[i][j] = Math.min(
+            d[i - 1][j] + 1,
+            d[i][j - 1] + 1,
+            d[i - 1][j - 1] + cost
+          );
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+            d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+          }
+        }
+      }
+      return d[la][lb];
+    }
+
+    function maxAllowedEdits(len) {
+      if (len <= 4) return 0;
+      if (len <= 7) return 1;
+      if (len <= 12) return 2;
+      return 3;
+    }
+
+    function matchCandidate(inputNorm, targets) {
+      let best = null;
+      for (const target of targets) {
+        const tNorm = normalizeText(target);
+        if (!tNorm) continue;
+        if (inputNorm === tNorm) {
+          return { matched: true, exact: true, distance: 0 };
+        }
+        const maxLen = Math.max(inputNorm.length, tNorm.length);
+        const allowed = maxAllowedEdits(tNorm.length);
+        if (allowed === 0) continue;
+        if (Math.abs(inputNorm.length - tNorm.length) > allowed) continue;
+        const dist = damerauLevenshtein(inputNorm, tNorm);
+        const similarity = 1 - dist / maxLen;
+        if (dist <= allowed && similarity >= 0.78) {
+          if (!best || dist < best.distance) {
+            best = { matched: true, exact: false, distance: dist };
+          }
+        }
+      }
+      return best;
+    }
+
+    // =========================================================================
+    // 3. CURATED FOOTBALL DATASETS (1986–2026)
+    // =========================================================================
+    const CURRENT_YEAR = 2026;
+
+    const P = (name, pos, start, end, aliases = []) => {
+      const parts = name.split(' ');
+      const last = parts.length > 1 ? parts[parts.length - 1] : '';
+      const autoAliases = [...aliases];
+      if (last && last.length >= 4 && !autoAliases.includes(last)) autoAliases.push(last);
+      return { name, pos, start, end, aliases: autoAliases };
+    };
+
+    const COUNTRIES = {
+      france: {
+        name: 'France', flag: '🇫🇷',
+        players: [
+          P('Kylian Mbappé', 'FW', 2017, 2026, ['Mbappe']),
+          P('Antoine Griezmann', 'FW', 2014, 2024, ['Griezmann']),
+          P('Olivier Giroud', 'FW', 2011, 2024, ['Giroud']),
+          P('Ousmane Dembélé', 'FW', 2016, 2026, ['Dembele']),
+          P('Karim Benzema', 'FW', 2007, 2022, ['Benzema']),
+          P('N\'Golo Kanté', 'MF', 2016, 2026, ['Kante', 'Ngolo Kante']),
+          P('Paul Pogba', 'MF', 2013, 2022, ['Pogba']),
+          P('Aurélien Tchouaméni', 'MF', 2021, 2026, ['Tchouameni']),
+          P('Eduardo Camavinga', 'MF', 2020, 2026, ['Camavinga']),
+          P('Adrien Rabiot', 'MF', 2016, 2026, ['Rabiot']),
+          P('William Saliba', 'DF', 2022, 2026, ['Saliba']),
+          P('Dayot Upamecano', 'DF', 2020, 2026, ['Upamecano']),
+          P('Ibrahima Konaté', 'DF', 2022, 2026, ['Konate']),
+          P('Jules Koundé', 'DF', 2021, 2026, ['Kounde']),
+          P('Theo Hernández', 'DF', 2021, 2026, ['Theo Hernandez', 'Hernandez']),
+          P('Lucas Hernández', 'DF', 2018, 2026, ['Lucas Hernandez']),
+          P('Benjamin Pavard', 'DF', 2017, 2026, ['Pavard']),
+          P('Raphaël Varane', 'DF', 2013, 2023, ['Varane']),
+          P('Hugo Lloris', 'GK', 2008, 2022, ['Lloris']),
+          P('Mike Maignan', 'GK', 2020, 2026, ['Maignan']),
+          P('Marcus Thuram', 'FW', 2020, 2026, ['Thuram']),
+          P('Randal Kolo Muani', 'FW', 2022, 2026, ['Kolo Muani']),
+          P('Bradley Barcola', 'FW', 2024, 2026, ['Barcola']),
+          P('Kingsley Coman', 'FW', 2015, 2025, ['Coman']),
+          P('Michael Olise', 'FW', 2024, 2026, ['Olise']),
+          P('Blaise Matuidi', 'MF', 2010, 2019, ['Matuidi']),
+          P('Franck Ribéry', 'MF', 2006, 2014, ['Ribery']),
+          P('Patrice Evra', 'DF', 2004, 2016, ['Evra']),
+          P('Thierry Henry', 'FW', 1997, 2010, ['Henry']),
+          P('Zinedine Zidane', 'MF', 1994, 2006, ['Zidane', 'Zizou']),
+          P('Patrick Vieira', 'MF', 1997, 2009, ['Vieira']),
+          P('Claude Makélélé', 'MF', 1995, 2008, ['Makelele']),
+          P('Lilian Thuram', 'DF', 1994, 2008, ['Thuram']),
+          P('Marcel Desailly', 'DF', 1993, 2004, ['Desailly']),
+          P('Laurent Blanc', 'DF', 1989, 2000, ['Blanc']),
+          P('Fabien Barthez', 'GK', 1994, 2006, ['Barthez']),
+          P('David Trezeguet', 'FW', 1998, 2008, ['Trezeguet']),
+          P('Robert Pires', 'MF', 1996, 2004, ['Pires']),
+          P('Didier Deschamps', 'MF', 1989, 2000, ['Deschamps']),
+          P('Eric Cantona', 'FW', 1987, 1995, ['Cantona'])
+        ]
+      },
+      spain: {
+        name: 'Spain', flag: '🇪🇸',
+        players: [
+          P('Lamine Yamal', 'FW', 2023, 2026, ['Yamal']),
+          P('Nico Williams', 'FW', 2022, 2026, ['Williams']),
+          P('Rodri', 'MF', 2018, 2026, ['Rodrigo Hernandez', 'Rodrigo']),
+          P('Pedri', 'MF', 2021, 2026, []),
+          P('Gavi', 'MF', 2021, 2026, []),
+          P('Dani Olmo', 'MF', 2019, 2026, ['Olmo']),
+          P('Fabián Ruiz', 'MF', 2019, 2026, ['Fabian Ruiz', 'Fabian']),
+          P('Martín Zubimendi', 'MF', 2021, 2026, ['Zubimendi']),
+          P('Mikel Merino', 'MF', 2020, 2026, ['Merino']),
+          P('Dani Carvajal', 'DF', 2014, 2026, ['Carvajal']),
+          P('Marc Cucurella', 'DF', 2021, 2026, ['Cucurella']),
+          P('Aymeric Laporte', 'DF', 2021, 2026, ['Laporte']),
+          P('Pau Cubarsí', 'DF', 2024, 2026, ['Cubarsi']),
+          P('Unai Simón', 'GK', 2020, 2026, ['Unai Simon', 'Simon']),
+          P('David Raya', 'GK', 2022, 2026, ['Raya']),
+          P('Álvaro Morata', 'FW', 2014, 2026, ['Morata']),
+          P('Ferran Torres', 'FW', 2020, 2026, ['Ferran']),
+          P('Mikel Oyarzabal', 'FW', 2016, 2026, ['Oyarzabal']),
+          P('Sergio Busquets', 'MF', 2009, 2022, ['Busquets']),
+          P('Jordi Alba', 'DF', 2011, 2023, ['Alba']),
+          P('Sergio Ramos', 'DF', 2005, 2021, ['Ramos']),
+          P('Gerard Piqué', 'DF', 2009, 2018, ['Pique']),
+          P('Andrés Iniesta', 'MF', 2006, 2018, ['Iniesta']),
+          P('Xavi Hernández', 'MF', 2000, 2014, ['Xavi']),
+          P('David Silva', 'MF', 2006, 2018, ['Silva']),
+          P('Iker Casillas', 'GK', 2000, 2016, ['Casillas']),
+          P('David Villa', 'FW', 2005, 2017, ['Villa']),
+          P('Fernando Torres', 'FW', 2003, 2014, ['Torres']),
+          P('Xabi Alonso', 'MF', 2003, 2014, ['Alonso']),
+          P('Cesc Fàbregas', 'MF', 2006, 2016, ['Fabregas', 'Cesc']),
+          P('Carles Puyol', 'DF', 2000, 2013, ['Puyol']),
+          P('Raúl González', 'FW', 1996, 2006, ['Raul']),
+          P('Fernando Hierro', 'DF', 1989, 2002, ['Hierro']),
+          P('Luis Enrique', 'MF', 1991, 2002, ['Enrique']),
+          P('Pep Guardiola', 'MF', 1992, 2001, ['Guardiola']),
+          P('Andoni Zubizarreta', 'GK', 1985, 1998, ['Zubizarreta']),
+          P('Emilio Butragueño', 'FW', 1984, 1992, ['Butragueno'])
+        ]
+      },
+      england: {
+        name: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+        players: [
+          P('Harry Kane', 'FW', 2015, 2026, ['Kane']),
+          P('Jude Bellingham', 'MF', 2020, 2026, ['Bellingham']),
+          P('Bukayo Saka', 'FW', 2020, 2026, ['Saka']),
+          P('Phil Foden', 'MF', 2020, 2026, ['Foden']),
+          P('Cole Palmer', 'MF', 2023, 2026, ['Palmer']),
+          P('Declan Rice', 'MF', 2019, 2026, ['Rice']),
+          P('Kobbie Mainoo', 'MF', 2024, 2026, ['Mainoo']),
+          P('Trent Alexander-Arnold', 'DF', 2018, 2026, ['Alexander Arnold', 'Trent']),
+          P('John Stones', 'DF', 2014, 2026, ['Stones']),
+          P('Marc Guéhi', 'DF', 2022, 2026, ['Guehi']),
+          P('Kyle Walker', 'DF', 2011, 2025, ['Walker']),
+          P('Luke Shaw', 'DF', 2014, 2026, ['Shaw']),
+          P('Jordan Pickford', 'GK', 2017, 2026, ['Pickford']),
+          P('Ollie Watkins', 'FW', 2021, 2026, ['Watkins']),
+          P('Anthony Gordon', 'FW', 2024, 2026, ['Gordon']),
+          P('Marcus Rashford', 'FW', 2016, 2026, ['Rashford']),
+          P('Jack Grealish', 'MF', 2020, 2026, ['Grealish']),
+          P('Harry Maguire', 'DF', 2017, 2026, ['Maguire']),
+          P('Raheem Sterling', 'FW', 2012, 2022, ['Sterling']),
+          P('Jordan Henderson', 'MF', 2010, 2024, ['Henderson']),
+          P('Wayne Rooney', 'FW', 2003, 2018, ['Rooney']),
+          P('Steven Gerrard', 'MF', 2000, 2014, ['Gerrard']),
+          P('Frank Lampard', 'MF', 1999, 2014, ['Lampard']),
+          P('David Beckham', 'MF', 1996, 2009, ['Beckham']),
+          P('Rio Ferdinand', 'DF', 1997, 2011, ['Ferdinand']),
+          P('John Terry', 'DF', 2003, 2012, ['Terry']),
+          P('Ashley Cole', 'DF', 2001, 2014, ['Cole']),
+          P('Michael Owen', 'FW', 1998, 2008, ['Owen']),
+          P('Paul Scholes', 'MF', 1997, 2004, ['Scholes']),
+          P('Alan Shearer', 'FW', 1992, 2000, ['Shearer']),
+          P('Gary Lineker', 'FW', 1984, 1992, ['Lineker']),
+          P('Paul Gascoigne', 'MF', 1988, 1998, ['Gascoigne', 'Gazza']),
+          P('David Seaman', 'GK', 1988, 2002, ['Seaman']),
+          P('Tony Adams', 'DF', 1987, 2000, ['Adams'])
+        ]
+      },
+      germany: {
+        name: 'Germany', flag: '🇩🇪',
+        players: [
+          P('Jamal Musiala', 'MF', 2021, 2026, ['Musiala']),
+          P('Florian Wirtz', 'MF', 2021, 2026, ['Wirtz']),
+          P('Kai Havertz', 'FW', 2018, 2026, ['Havertz']),
+          P('Joshua Kimmich', 'MF', 2016, 2026, ['Kimmich']),
+          P('Antonio Rüdiger', 'DF', 2014, 2026, ['Rudiger']),
+          P('Nico Schlotterbeck', 'DF', 2022, 2026, ['Schlotterbeck']),
+          P('Jonathan Tah', 'DF', 2016, 2026, ['Tah']),
+          P('Marc-André ter Stegen', 'GK', 2012, 2026, ['Ter Stegen']),
+          P('Manuel Neuer', 'GK', 2009, 2024, ['Neuer']),
+          P('Toni Kroos', 'MF', 2010, 2024, ['Kroos']),
+          P('İlkay Gündoğan', 'MF', 2011, 2024, ['Gundogan']),
+          P('Thomas Müller', 'FW', 2010, 2024, ['Muller']),
+          P('Leroy Sané', 'FW', 2015, 2026, ['Sane']),
+          P('Serge Gnabry', 'FW', 2016, 2026, ['Gnabry']),
+          P('Niclas Füllkrug', 'FW', 2022, 2026, ['Fullkrug']),
+          P('Leon Goretzka', 'MF', 2014, 2026, ['Goretzka']),
+          P('Aleksandar Pavlović', 'MF', 2024, 2026, ['Pavlovic']),
+          P('Mats Hummels', 'DF', 2010, 2023, ['Hummels']),
+          P('Jérôme Boateng', 'DF', 2009, 2018, ['Boateng']),
+          P('Mesut Özil', 'MF', 2009, 2018, ['Ozil']),
+          P('Bastian Schweinsteiger', 'MF', 2004, 2016, ['Schweinsteiger']),
+          P('Philipp Lahm', 'DF', 2004, 2014, ['Lahm']),
+          P('Miroslav Klose', 'FW', 2001, 2014, ['Klose']),
+          P('Lukas Podolski', 'FW', 2004, 2017, ['Podolski']),
+          P('Marco Reus', 'MF', 2011, 2021, ['Reus']),
+          P('Michael Ballack', 'MF', 1999, 2010, ['Ballack']),
+          P('Oliver Kahn', 'GK', 1995, 2006, ['Kahn']),
+          P('Lothar Matthäus', 'MF', 1980, 2000, ['Matthaus']),
+          P('Jürgen Klinsmann', 'FW', 1987, 1998, ['Klinsmann']),
+          P('Rudi Völler', 'FW', 1982, 1994, ['Voller']),
+          P('Andreas Brehme', 'DF', 1984, 1994, ['Brehme'])
+        ]
+      },
+      italy: {
+        name: 'Italy', flag: '🇮🇹',
+        players: [
+          P('Gianluigi Donnarumma', 'GK', 2016, 2026, ['Donnarumma']),
+          P('Nicolò Barella', 'MF', 2018, 2026, ['Barella']),
+          P('Alessandro Bastoni', 'DF', 2020, 2026, ['Bastoni']),
+          P('Federico Dimarco', 'DF', 2022, 2026, ['Dimarco']),
+          P('Riccardo Calafiori', 'DF', 2024, 2026, ['Calafiori']),
+          P('Sandro Tonali', 'MF', 2019, 2026, ['Tonali']),
+          P('Davide Frattesi', 'MF', 2022, 2026, ['Frattesi']),
+          P('Federico Chiesa', 'FW', 2018, 2026, ['Chiesa']),
+          P('Mateo Retegui', 'FW', 2023, 2026, ['Retegui']),
+          P('Moise Kean', 'FW', 2018, 2026, ['Kean']),
+          P('Giacomo Raspadori', 'FW', 2021, 2026, ['Raspadori']),
+          P('Giovanni Di Lorenzo', 'DF', 2019, 2026, ['Di Lorenzo']),
+          P('Jorginho', 'MF', 2016, 2024, []),
+          P('Marco Verratti', 'MF', 2012, 2023, ['Verratti']),
+          P('Ciro Immobile', 'FW', 2014, 2023, ['Immobile']),
+          P('Lorenzo Insigne', 'FW', 2012, 2022, ['Insigne']),
+          P('Leonardo Bonucci', 'DF', 2010, 2023, ['Bonucci']),
+          P('Giorgio Chiellini', 'DF', 2004, 2022, ['Chiellini']),
+          P('Gianluigi Buffon', 'GK', 1997, 2018, ['Buffon']),
+          P('Andrea Pirlo', 'MF', 2002, 2015, ['Pirlo']),
+          P('Daniele De Rossi', 'MF', 2004, 2017, ['De Rossi']),
+          P('Francesco Totti', 'FW', 1998, 2006, ['Totti']),
+          P('Alessandro Del Piero', 'FW', 1995, 2008, ['Del Piero']),
+          P('Fabio Cannavaro', 'DF', 1997, 2010, ['Cannavaro']),
+          P('Paolo Maldini', 'DF', 1988, 2002, ['Maldini']),
+          P('Alessandro Nesta', 'DF', 1996, 2006, ['Nesta']),
+          P('Gennaro Gattuso', 'MF', 2000, 2010, ['Gattuso']),
+          P('Filippo Inzaghi', 'FW', 1997, 2007, ['Inzaghi']),
+          P('Roberto Baggio', 'FW', 1988, 2004, ['Baggio']),
+          P('Franco Baresi', 'DF', 1982, 1994, ['Baresi'])
+        ]
+      },
+      portugal: {
+        name: 'Portugal', flag: '🇵🇹',
+        players: [
+          P('Cristiano Ronaldo', 'FW', 2003, 2026, ['Ronaldo', 'CR7']),
+          P('Bruno Fernandes', 'MF', 2017, 2026, ['Fernandes']),
+          P('Bernardo Silva', 'MF', 2015, 2026, ['Silva']),
+          P('Vitinha', 'MF', 2022, 2026, []),
+          P('João Neves', 'MF', 2023, 2026, ['Joao Neves', 'Neves']),
+          P('Rafael Leão', 'FW', 2021, 2026, ['Rafael Leao', 'Leao']),
+          P('Diogo Jota', 'FW', 2019, 2025, ['Jota']),
+          P('Gonçalo Ramos', 'FW', 2022, 2026, ['Ramos']),
+          P('Pedro Neto', 'FW', 2020, 2026, ['Neto']),
+          P('Rúben Dias', 'DF', 2018, 2026, ['Ruben Dias', 'Dias']),
+          P('Nuno Mendes', 'DF', 2021, 2026, ['Mendes']),
+          P('João Cancelo', 'DF', 2016, 2026, ['Cancelo']),
+          P('Diogo Dalot', 'DF', 2021, 2026, ['Dalot']),
+          P('Diogo Costa', 'GK', 2021, 2026, ['Costa']),
+          P('João Félix', 'FW', 2019, 2026, ['Joao Felix', 'Felix']),
+          P('Pepe', 'DF', 2007, 2024, []),
+          P('Rui Patrício', 'GK', 2010, 2024, ['Patricio']),
+          P('João Moutinho', 'MF', 2005, 2022, ['Moutinho']),
+          P('Nani', 'FW', 2006, 2017, []),
+          P('Ricardo Quaresma', 'FW', 2003, 2018, ['Quaresma']),
+          P('Deco', 'MF', 2003, 2010, []),
+          P('Luís Figo', 'MF', 1991, 2006, ['Figo']),
+          P('Rui Costa', 'MF', 1993, 2004, ['Costa']),
+          P('Ricardo Carvalho', 'DF', 2003, 2016, ['Carvalho']),
+          P('Pauleta', 'FW', 1997, 2006, []),
+          P('Nuno Gomes', 'FW', 1996, 2011, ['Gomes'])
+        ]
+      },
+      netherlands: {
+        name: 'Netherlands', flag: '🇳🇱',
+        players: [
+          P('Virgil van Dijk', 'DF', 2015, 2026, ['Van Dijk']),
+          P('Frenkie de Jong', 'MF', 2018, 2026, ['De Jong']),
+          P('Cody Gakpo', 'FW', 2021, 2026, ['Gakpo']),
+          P('Xavi Simons', 'MF', 2022, 2026, ['Simons']),
+          P('Tijjani Reijnders', 'MF', 2023, 2026, ['Reijnders']),
+          P('Ryan Gravenberch', 'MF', 2021, 2026, ['Gravenberch']),
+          P('Denzel Dumfries', 'DF', 2018, 2026, ['Dumfries']),
+          P('Micky van de Ven', 'DF', 2023, 2026, ['Van de Ven']),
+          P('Nathan Aké', 'DF', 2017, 2026, ['Ake']),
+          P('Matthijs de Ligt', 'DF', 2017, 2026, ['De Ligt']),
+          P('Jeremie Frimpong', 'DF', 2023, 2026, ['Frimpong']),
+          P('Jurriën Timber', 'DF', 2021, 2026, ['Timber']),
+          P('Memphis Depay', 'FW', 2013, 2026, ['Depay', 'Memphis']),
+          P('Wout Weghorst', 'FW', 2018, 2026, ['Weghorst']),
+          P('Bart Verbruggen', 'GK', 2023, 2026, ['Verbruggen']),
+          P('Georginio Wijnaldum', 'MF', 2011, 2024, ['Wijnaldum']),
+          P('Daley Blind', 'DF', 2013, 2024, ['Blind']),
+          P('Arjen Robben', 'FW', 2003, 2017, ['Robben']),
+          P('Robin van Persie', 'FW', 2005, 2017, ['Van Persie']),
+          P('Wesley Sneijder', 'MF', 2003, 2018, ['Sneijder']),
+          P('Rafael van der Vaart', 'MF', 2001, 2013, ['Van der Vaart']),
+          P('Ruud van Nistelrooy', 'FW', 1998, 2011, ['Van Nistelrooy']),
+          P('Dennis Bergkamp', 'FW', 1990, 2000, ['Bergkamp']),
+          P('Patrick Kluivert', 'FW', 1994, 2004, ['Kluivert']),
+          P('Clarence Seedorf', 'MF', 1994, 2008, ['Seedorf']),
+          P('Edgar Davids', 'MF', 1994, 2005, ['Davids']),
+          P('Edwin van der Sar', 'GK', 1995, 2008, ['Van der Sar']),
+          P('Jaap Stam', 'DF', 1996, 2004, ['Stam']),
+          P('Marco van Basten', 'FW', 1983, 1992, ['Van Basten']),
+          P('Ruud Gullit', 'MF', 1981, 1994, ['Gullit']),
+          P('Frank Rijkaard', 'MF', 1981, 1994, ['Rijkaard']),
+          P('Ronald Koeman', 'DF', 1983, 1994, ['Koeman'])
+        ]
+      },
+      belgium: {
+        name: 'Belgium', flag: '🇧🇪',
+        players: [
+          P('Kevin De Bruyne', 'MF', 2010, 2026, ['De Bruyne', 'KDB']),
+          P('Romelu Lukaku', 'FW', 2010, 2026, ['Lukaku']),
+          P('Jérémy Doku', 'FW', 2020, 2026, ['Doku']),
+          P('Leandro Trossard', 'FW', 2020, 2026, ['Trossard']),
+          P('Loïs Openda', 'FW', 2022, 2026, ['Openda']),
+          P('Amadou Onana', 'MF', 2022, 2026, ['Onana']),
+          P('Youri Tielemans', 'MF', 2016, 2026, ['Tielemans']),
+          P('Charles De Ketelaere', 'MF', 2020, 2026, ['De Ketelaere']),
+          P('Thibaut Courtois', 'GK', 2011, 2026, ['Courtois']),
+          P('Koen Casteels', 'GK', 2020, 2025, ['Casteels']),
+          P('Arthur Theate', 'DF', 2021, 2026, ['Theate']),
+          P('Wout Faes', 'DF', 2022, 2026, ['Faes']),
+          P('Timothy Castagne', 'DF', 2018, 2026, ['Castagne']),
+          P('Jan Vertonghen', 'DF', 2007, 2024, ['Vertonghen']),
+          P('Toby Alderweireld', 'DF', 2009, 2022, ['Alderweireld']),
+          P('Eden Hazard', 'FW', 2008, 2022, ['Hazard']),
+          P('Dries Mertens', 'FW', 2011, 2022, ['Mertens']),
+          P('Axel Witsel', 'MF', 2008, 2024, ['Witsel']),
+          P('Yannick Carrasco', 'MF', 2015, 2024, ['Carrasco']),
+          P('Vincent Kompany', 'DF', 2004, 2019, ['Kompany']),
+          P('Mousa Dembélé', 'MF', 2006, 2018, ['Dembele']),
+          P('Marouane Fellaini', 'MF', 2007, 2018, ['Fellaini']),
+          P('Thomas Vermaelen', 'DF', 2006, 2021, ['Vermaelen']),
+          P('Simon Mignolet', 'GK', 2011, 2022, ['Mignolet']),
+          P('Marc Wilmots', 'MF', 1990, 2002, ['Wilmots']),
+          P('Enzo Scifo', 'MF', 1984, 1998, ['Scifo']),
+          P('Jan Ceulemans', 'MF', 1977, 1991, ['Ceulemans'])
+        ]
+      },
+      croatia: {
+        name: 'Croatia', flag: '🇭🇷',
+        players: [
+          P('Luka Modrić', 'MF', 2006, 2026, ['Modric']),
+          P('Mateo Kovačić', 'MF', 2013, 2026, ['Kovacic']),
+          P('Joško Gvardiol', 'DF', 2021, 2026, ['Gvardiol']),
+          P('Marcelo Brozović', 'MF', 2014, 2024, ['Brozovic']),
+          P('Ivan Perišić', 'FW', 2011, 2026, ['Perisic']),
+          P('Andrej Kramarić', 'FW', 2014, 2026, ['Kramaric']),
+          P('Dominik Livaković', 'GK', 2017, 2026, ['Livakovic']),
+          P('Josip Šutalo', 'DF', 2022, 2026, ['Sutalo']),
+          P('Josip Stanišić', 'DF', 2021, 2026, ['Stanisic']),
+          P('Borna Sosa', 'DF', 2021, 2026, ['Sosa']),
+          P('Mario Pašalić', 'MF', 2014, 2026, ['Pasalic']),
+          P('Lovro Majer', 'MF', 2017, 2026, ['Majer']),
+          P('Ante Budimir', 'FW', 2020, 2026, ['Budimir']),
+          P('Bruno Petković', 'FW', 2019, 2026, ['Petkovic']),
+          P('Domagoj Vida', 'DF', 2010, 2024, ['Vida']),
+          P('Dejan Lovren', 'DF', 2009, 2022, ['Lovren']),
+          P('Ivan Rakitić', 'MF', 2007, 2019, ['Rakitic']),
+          P('Mario Mandžukić', 'FW', 2007, 2018, ['Mandzukic']),
+          P('Vedran Ćorluka', 'DF', 2006, 2018, ['Corluka']),
+          P('Danijel Subašić', 'GK', 2009, 2018, ['Subasic']),
+          P('Darijo Srna', 'DF', 2002, 2016, ['Srna']),
+          P('Ivica Olić', 'FW', 2002, 2015, ['Olic']),
+          P('Davor Šuker', 'FW', 1990, 2002, ['Suker']),
+          P('Zvonimir Boban', 'MF', 1990, 1999, ['Boban']),
+          P('Robert Prosinečki', 'MF', 1994, 2002, ['Prosinecki']),
+          P('Alen Bokšić', 'FW', 1993, 2002, ['Boksic'])
+        ]
+      }
+    };
+
+    const CLUBS = {
+      realmadrid: {
+        name: 'Real Madrid', badge: '👑', league: 'La Liga',
+        players: [
+          P('Kylian Mbappé', 'FW', 2024, 2026, ['Mbappe']),
+          P('Vinícius Júnior', 'FW', 2018, 2026, ['Vinicius', 'Vini Jr']),
+          P('Jude Bellingham', 'MF', 2023, 2026, ['Bellingham']),
+          P('Rodrygo', 'FW', 2019, 2026, []),
+          P('Federico Valverde', 'MF', 2018, 2026, ['Valverde']),
+          P('Eduardo Camavinga', 'MF', 2021, 2026, ['Camavinga']),
+          P('Aurélien Tchouaméni', 'MF', 2022, 2026, ['Tchouameni']),
+          P('Luka Modrić', 'MF', 2012, 2025, ['Modric']),
+          P('Toni Kroos', 'MF', 2014, 2024, ['Kroos']),
+          P('Thibaut Courtois', 'GK', 2018, 2026, ['Courtois']),
+          P('Antonio Rüdiger', 'DF', 2022, 2026, ['Rudiger']),
+          P('Éder Militão', 'DF', 2019, 2026, ['Militao']),
+          P('Dani Carvajal', 'DF', 2013, 2026, ['Carvajal']),
+          P('David Alaba', 'DF', 2021, 2026, ['Alaba']),
+          P('Arda Güler', 'MF', 2023, 2026, ['Guler']),
+          P('Karim Benzema', 'FW', 2009, 2023, ['Benzema']),
+          P('Cristiano Ronaldo', 'FW', 2009, 2018, ['Ronaldo', 'CR7']),
+          P('Sergio Ramos', 'DF', 2005, 2021, ['Ramos']),
+          P('Marcelo', 'DF', 2007, 2022, []),
+          P('Casemiro', 'MF', 2013, 2022, []),
+          P('Gareth Bale', 'FW', 2013, 2022, ['Bale']),
+          P('Raphaël Varane', 'DF', 2011, 2021, ['Varane']),
+          P('Isco', 'MF', 2013, 2022, []),
+          P('Keylor Navas', 'GK', 2014, 2019, ['Navas']),
+          P('Iker Casillas', 'GK', 1999, 2015, ['Casillas']),
+          P('Xabi Alonso', 'MF', 2009, 2014, ['Alonso']),
+          P('Mesut Özil', 'MF', 2010, 2013, ['Ozil']),
+          P('Ángel Di María', 'MF', 2010, 2014, ['Di Maria']),
+          P('Raúl González', 'FW', 1994, 2010, ['Raul']),
+          P('Zinedine Zidane', 'MF', 2001, 2006, ['Zidane']),
+          P('Ronaldo Nazário', 'FW', 2002, 2007, ['Ronaldo', 'R9']),
+          P('Luís Figo', 'MF', 2000, 2005, ['Figo']),
+          P('Roberto Carlos', 'DF', 1996, 2007, ['Carlos']),
+          P('David Beckham', 'MF', 2003, 2007, ['Beckham']),
+          P('Guti', 'MF', 1995, 2010, []),
+          P('Fernando Hierro', 'DF', 1989, 2003, ['Hierro']),
+          P('Emilio Butragueño', 'FW', 1984, 1995, ['Butragueno'])
+        ]
+      },
+      barcelona: {
+        name: 'FC Barcelona', badge: '🔵', league: 'La Liga',
+        players: [
+          P('Lamine Yamal', 'FW', 2023, 2026, ['Yamal']),
+          P('Pedri', 'MF', 2020, 2026, []),
+          P('Gavi', 'MF', 2021, 2026, []),
+          P('Raphinha', 'FW', 2022, 2026, []),
+          P('Robert Lewandowski', 'FW', 2022, 2026, ['Lewandowski']),
+          P('Frenkie de Jong', 'MF', 2019, 2026, ['De Jong']),
+          P('Dani Olmo', 'MF', 2024, 2026, ['Olmo']),
+          P('Pau Cubarsí', 'DF', 2024, 2026, ['Cubarsi']),
+          P('Jules Koundé', 'DF', 2022, 2026, ['Kounde']),
+          P('Ronald Araújo', 'DF', 2019, 2026, ['Araujo']),
+          P('Alejandro Balde', 'DF', 2021, 2026, ['Balde']),
+          P('Marc-André ter Stegen', 'GK', 2014, 2026, ['Ter Stegen']),
+          P('Ferran Torres', 'FW', 2022, 2026, ['Ferran']),
+          P('Lionel Messi', 'FW', 2004, 2021, ['Messi']),
+          P('Sergio Busquets', 'MF', 2008, 2023, ['Busquets']),
+          P('Jordi Alba', 'DF', 2012, 2023, ['Alba']),
+          P('Gerard Piqué', 'DF', 2008, 2022, ['Pique']),
+          P('Luis Suárez', 'FW', 2014, 2020, ['Suarez']),
+          P('Neymar', 'FW', 2013, 2017, []),
+          P('Andrés Iniesta', 'MF', 2002, 2018, ['Iniesta']),
+          P('Xavi Hernández', 'MF', 1998, 2015, ['Xavi']),
+          P('Ivan Rakitić', 'MF', 2014, 2020, ['Rakitic']),
+          P('Dani Alves', 'DF', 2008, 2022, ['Alves']),
+          P('Javier Mascherano', 'DF', 2010, 2018, ['Mascherano']),
+          P('Carles Puyol', 'DF', 1999, 2014, ['Puyol']),
+          P('Ronaldinho', 'FW', 2003, 2008, []),
+          P('Samuel Eto\'o', 'FW', 2004, 2009, ['Etoo']),
+          P('Thierry Henry', 'FW', 2007, 2010, ['Henry']),
+          P('Rivaldo', 'MF', 1997, 2002, []),
+          P('Pep Guardiola', 'MF', 1990, 2001, ['Guardiola']),
+          P('Hristo Stoichkov', 'FW', 1990, 1998, ['Stoichkov']),
+          P('Romário', 'FW', 1993, 1995, ['Romario'])
+        ]
+      },
+      manutd: {
+        name: 'Manchester United', badge: '🔴', league: 'Premier League',
+        players: [
+          P('Bruno Fernandes', 'MF', 2020, 2026, ['Fernandes']),
+          P('Kobbie Mainoo', 'MF', 2023, 2026, ['Mainoo']),
+          P('Amad Diallo', 'FW', 2021, 2026, ['Amad', 'Diallo']),
+          P('Alejandro Garnacho', 'FW', 2022, 2026, ['Garnacho']),
+          P('Rasmus Højlund', 'FW', 2023, 2026, ['Hojlund']),
+          P('Marcus Rashford', 'FW', 2016, 2026, ['Rashford']),
+          P('Lisandro Martínez', 'DF', 2022, 2026, ['Martinez']),
+          P('Diogo Dalot', 'DF', 2018, 2026, ['Dalot']),
+          P('Matthijs de Ligt', 'DF', 2024, 2026, ['De Ligt']),
+          P('André Onana', 'GK', 2023, 2026, ['Onana']),
+          P('Luke Shaw', 'DF', 2014, 2026, ['Shaw']),
+          P('Harry Maguire', 'DF', 2019, 2026, ['Maguire']),
+          P('Casemiro', 'MF', 2022, 2026, []),
+          P('David de Gea', 'GK', 2011, 2023, ['De Gea']),
+          P('Paul Pogba', 'MF', 2016, 2022, ['Pogba']),
+          P('Cristiano Ronaldo', 'FW', 2003, 2022, ['Ronaldo', 'CR7']),
+          P('Wayne Rooney', 'FW', 2004, 2017, ['Rooney']),
+          P('Robin van Persie', 'FW', 2012, 2015, ['Van Persie']),
+          P('Michael Carrick', 'MF', 2006, 2018, ['Carrick']),
+          P('Rio Ferdinand', 'DF', 2002, 2014, ['Ferdinand']),
+          P('Nemanja Vidić', 'DF', 2006, 2014, ['Vidic']),
+          P('Patrice Evra', 'DF', 2006, 2014, ['Evra']),
+          P('Ryan Giggs', 'MF', 1990, 2014, ['Giggs']),
+          P('Paul Scholes', 'MF', 1993, 2013, ['Scholes']),
+          P('David Beckham', 'MF', 1992, 2003, ['Beckham']),
+          P('Roy Keane', 'MF', 1993, 2005, ['Keane']),
+          P('Ruud van Nistelrooy', 'FW', 2001, 2006, ['Van Nistelrooy']),
+          P('Peter Schmeichel', 'GK', 1991, 1999, ['Schmeichel']),
+          P('Eric Cantona', 'FW', 1992, 1997, ['Cantona']),
+          P('Ole Gunnar Solskjær', 'FW', 1996, 2007, ['Solskjaer'])
+        ]
+      },
+      liverpool: {
+        name: 'Liverpool', badge: '🦅', league: 'Premier League',
+        players: [
+          P('Mohamed Salah', 'FW', 2017, 2026, ['Salah']),
+          P('Virgil van Dijk', 'DF', 2018, 2026, ['Van Dijk']),
+          P('Trent Alexander-Arnold', 'DF', 2016, 2025, ['Alexander Arnold', 'Trent']),
+          P('Alisson Becker', 'GK', 2018, 2026, ['Alisson']),
+          P('Alexis Mac Allister', 'MF', 2023, 2026, ['Mac Allister']),
+          P('Dominik Szoboszlai', 'MF', 2023, 2026, ['Szoboszlai']),
+          P('Ryan Gravenberch', 'MF', 2023, 2026, ['Gravenberch']),
+          P('Luis Díaz', 'FW', 2022, 2026, ['Diaz']),
+          P('Cody Gakpo', 'FW', 2023, 2026, ['Gakpo']),
+          P('Diogo Jota', 'FW', 2020, 2025, ['Jota']),
+          P('Ibrahima Konaté', 'DF', 2021, 2026, ['Konate']),
+          P('Andy Robertson', 'DF', 2017, 2026, ['Robertson']),
+          P('Curtis Jones', 'MF', 2019, 2026, ['Jones']),
+          P('Sadio Mané', 'FW', 2016, 2022, ['Mane']),
+          P('Roberto Firmino', 'FW', 2015, 2023, ['Firmino']),
+          P('Jordan Henderson', 'MF', 2011, 2023, ['Henderson']),
+          P('Fabinho', 'MF', 2018, 2023, []),
+          P('Georginio Wijnaldum', 'MF', 2016, 2021, ['Wijnaldum']),
+          P('Philippe Coutinho', 'MF', 2013, 2018, ['Coutinho']),
+          P('Luis Suárez', 'FW', 2011, 2014, ['Suarez']),
+          P('Steven Gerrard', 'MF', 1998, 2015, ['Gerrard']),
+          P('Jamie Carragher', 'DF', 1996, 2013, ['Carragher']),
+          P('Xabi Alonso', 'MF', 2004, 2009, ['Alonso']),
+          P('Fernando Torres', 'FW', 2007, 2011, ['Torres']),
+          P('Michael Owen', 'FW', 1996, 2004, ['Owen']),
+          P('Robbie Fowler', 'FW', 1993, 2007, ['Fowler']),
+          P('Ian Rush', 'FW', 1980, 1996, ['Rush']),
+          P('John Barnes', 'MF', 1987, 1997, ['Barnes'])
+        ]
+      },
+      arsenal: {
+        name: 'Arsenal', badge: '🔫', league: 'Premier League',
+        players: [
+          P('Bukayo Saka', 'FW', 2018, 2026, ['Saka']),
+          P('Martin Ødegaard', 'MF', 2021, 2026, ['Odegaard']),
+          P('Declan Rice', 'MF', 2023, 2026, ['Rice']),
+          P('William Saliba', 'DF', 2022, 2026, ['Saliba']),
+          P('Gabriel Magalhães', 'DF', 2020, 2026, ['Gabriel']),
+          P('Kai Havertz', 'FW', 2023, 2026, ['Havertz']),
+          P('Gabriel Martinelli', 'FW', 2019, 2026, ['Martinelli']),
+          P('Leandro Trossard', 'FW', 2023, 2026, ['Trossard']),
+          P('David Raya', 'GK', 2023, 2026, ['Raya']),
+          P('Ben White', 'DF', 2021, 2026, ['White']),
+          P('Jurriën Timber', 'DF', 2023, 2026, ['Timber']),
+          P('Thomas Partey', 'MF', 2020, 2025, ['Partey']),
+          P('Gabriel Jesus', 'FW', 2022, 2026, ['Jesus']),
+          P('Granit Xhaka', 'MF', 2016, 2023, ['Xhaka']),
+          P('Pierre-Emerick Aubameyang', 'FW', 2018, 2022, ['Aubameyang']),
+          P('Mesut Özil', 'MF', 2013, 2021, ['Ozil']),
+          P('Alexis Sánchez', 'FW', 2014, 2018, ['Alexis Sanchez', 'Sanchez']),
+          P('Aaron Ramsey', 'MF', 2008, 2019, ['Ramsey']),
+          P('Santi Cazorla', 'MF', 2012, 2018, ['Cazorla']),
+          P('Olivier Giroud', 'FW', 2012, 2018, ['Giroud']),
+          P('Robin van Persie', 'FW', 2004, 2012, ['Van Persie']),
+          P('Cesc Fàbregas', 'MF', 2003, 2011, ['Fabregas']),
+          P('Thierry Henry', 'FW', 1999, 2012, ['Henry']),
+          P('Dennis Bergkamp', 'FW', 1995, 2006, ['Bergkamp']),
+          P('Patrick Vieira', 'MF', 1996, 2005, ['Vieira']),
+          P('Robert Pires', 'MF', 2000, 2006, ['Pires']),
+          P('Ashley Cole', 'DF', 1999, 2006, ['Cole']),
+          P('Sol Campbell', 'DF', 2001, 2010, ['Campbell']),
+          P('Tony Adams', 'DF', 1983, 2002, ['Adams']),
+          P('Ian Wright', 'FW', 1991, 1998, ['Wright'])
+        ]
+      },
+      chelsea: {
+        name: 'Chelsea', badge: '🦁', league: 'Premier League',
+        players: [
+          P('Cole Palmer', 'MF', 2023, 2026, ['Palmer']),
+          P('Enzo Fernández', 'MF', 2023, 2026, ['Fernandez']),
+          P('Moisés Caicedo', 'MF', 2023, 2026, ['Caicedo']),
+          P('Nicolas Jackson', 'FW', 2023, 2026, ['Jackson']),
+          P('Reece James', 'DF', 2019, 2026, ['James']),
+          P('Marc Cucurella', 'DF', 2022, 2026, ['Cucurella']),
+          P('Levi Colwill', 'DF', 2023, 2026, ['Colwill']),
+          P('Pedro Neto', 'FW', 2024, 2026, ['Neto']),
+          P('N\'Golo Kanté', 'MF', 2016, 2023, ['Kante']),
+          P('Thiago Silva', 'DF', 2020, 2024, ['Silva']),
+          P('Mason Mount', 'MF', 2019, 2023, ['Mount']),
+          P('Kai Havertz', 'FW', 2020, 2023, ['Havertz']),
+          P('Jorginho', 'MF', 2018, 2023, []),
+          P('Antonio Rüdiger', 'DF', 2017, 2022, ['Rudiger']),
+          P('César Azpilicueta', 'DF', 2012, 2023, ['Azpilicueta']),
+          P('Eden Hazard', 'FW', 2012, 2019, ['Hazard']),
+          P('Diego Costa', 'FW', 2014, 2017, ['Costa']),
+          P('Cesc Fàbregas', 'MF', 2014, 2019, ['Fabregas']),
+          P('Didier Drogba', 'FW', 2004, 2015, ['Drogba']),
+          P('Frank Lampard', 'MF', 2001, 2014, ['Lampard']),
+          P('John Terry', 'DF', 1998, 2017, ['Terry']),
+          P('Petr Čech', 'GK', 2004, 2015, ['Cech']),
+          P('Ashley Cole', 'DF', 2006, 2014, ['Cole']),
+          P('Claude Makélélé', 'MF', 2003, 2008, ['Makelele']),
+          P('Michael Ballack', 'MF', 2006, 2010, ['Ballack']),
+          P('Gianfranco Zola', 'FW', 1996, 2003, ['Zola'])
+        ]
+      },
+      mancity: {
+        name: 'Manchester City', badge: '🩵', league: 'Premier League',
+        players: [
+          P('Erling Haaland', 'FW', 2022, 2026, ['Haaland']),
+          P('Rodri', 'MF', 2019, 2026, []),
+          P('Phil Foden', 'MF', 2017, 2026, ['Foden']),
+          P('Kevin De Bruyne', 'MF', 2015, 2025, ['De Bruyne', 'KDB']),
+          P('Bernardo Silva', 'MF', 2017, 2026, ['Silva']),
+          P('Rúben Dias', 'DF', 2020, 2026, ['Dias']),
+          P('Joško Gvardiol', 'DF', 2023, 2026, ['Gvardiol']),
+          P('John Stones', 'DF', 2016, 2026, ['Stones']),
+          P('Ederson', 'GK', 2017, 2026, []),
+          P('Jérémy Doku', 'FW', 2023, 2026, ['Doku']),
+          P('Savinho', 'FW', 2024, 2026, []),
+          P('Mateo Kovačić', 'MF', 2023, 2026, ['Kovacic']),
+          P('İlkay Gündoğan', 'MF', 2016, 2025, ['Gundogan']),
+          P('Kyle Walker', 'DF', 2017, 2025, ['Walker']),
+          P('Jack Grealish', 'MF', 2021, 2026, ['Grealish']),
+          P('Nathan Aké', 'DF', 2020, 2026, ['Ake']),
+          P('Julián Álvarez', 'FW', 2022, 2024, ['Alvarez']),
+          P('Riyad Mahrez', 'FW', 2018, 2023, ['Mahrez']),
+          P('Raheem Sterling', 'FW', 2015, 2022, ['Sterling']),
+          P('Sergio Agüero', 'FW', 2011, 2021, ['Aguero']),
+          P('David Silva', 'MF', 2010, 2020, ['Silva']),
+          P('Fernandinho', 'MF', 2013, 2022, []),
+          P('Vincent Kompany', 'DF', 2008, 2019, ['Kompany']),
+          P('Yaya Touré', 'MF', 2010, 2018, ['Yaya Toure', 'Toure']),
+          P('Joe Hart', 'GK', 2006, 2018, ['Hart']),
+          P('Carlos Tevez', 'FW', 2009, 2013, ['Tevez'])
+        ]
+      },
+      bayern: {
+        name: 'Bayern Munich', badge: '🔴', league: 'Bundesliga',
+        players: [
+          P('Harry Kane', 'FW', 2023, 2026, ['Kane']),
+          P('Jamal Musiala', 'MF', 2020, 2026, ['Musiala']),
+          P('Michael Olise', 'FW', 2024, 2026, ['Olise']),
+          P('Joshua Kimmich', 'MF', 2015, 2026, ['Kimmich']),
+          P('Manuel Neuer', 'GK', 2011, 2026, ['Neuer']),
+          P('Alphonso Davies', 'DF', 2019, 2026, ['Davies']),
+          P('Dayot Upamecano', 'DF', 2021, 2026, ['Upamecano']),
+          P('Min-jae Kim', 'DF', 2023, 2026, ['Kim']),
+          P('Leon Goretzka', 'MF', 2018, 2026, ['Goretzka']),
+          P('Leroy Sané', 'FW', 2020, 2026, ['Sane']),
+          P('Serge Gnabry', 'FW', 2018, 2026, ['Gnabry']),
+          P('Kingsley Coman', 'FW', 2015, 2026, ['Coman']),
+          P('Thomas Müller', 'FW', 2008, 2025, ['Muller']),
+          P('Aleksandar Pavlović', 'MF', 2023, 2026, ['Pavlovic']),
+          P('Robert Lewandowski', 'FW', 2014, 2022, ['Lewandowski']),
+          P('David Alaba', 'DF', 2010, 2021, ['Alaba']),
+          P('Thiago Alcântara', 'MF', 2013, 2020, ['Thiago']),
+          P('Jérôme Boateng', 'DF', 2011, 2021, ['Boateng']),
+          P('Arjen Robben', 'FW', 2009, 2019, ['Robben']),
+          P('Franck Ribéry', 'MF', 2007, 2019, ['Ribery']),
+          P('Philipp Lahm', 'DF', 2002, 2017, ['Lahm']),
+          P('Bastian Schweinsteiger', 'MF', 2002, 2015, ['Schweinsteiger']),
+          P('Toni Kroos', 'MF', 2007, 2014, ['Kroos']),
+          P('Oliver Kahn', 'GK', 1994, 2008, ['Kahn']),
+          P('Michael Ballack', 'MF', 2002, 2006, ['Ballack']),
+          P('Lothar Matthäus', 'MF', 1984, 2000, ['Matthaus'])
+        ]
+      },
+      dortmund: {
+        name: 'Borussia Dortmund', badge: '🟡', league: 'Bundesliga',
+        players: [
+          P('Serhou Guirassy', 'FW', 2024, 2026, ['Guirassy']),
+          P('Karim Adeyemi', 'FW', 2022, 2026, ['Adeyemi']),
+          P('Julian Brandt', 'MF', 2019, 2026, ['Brandt']),
+          P('Nico Schlotterbeck', 'DF', 2022, 2026, ['Schlotterbeck']),
+          P('Gregor Kobel', 'GK', 2021, 2026, ['Kobel']),
+          P('Felix Nmecha', 'MF', 2023, 2026, ['Nmecha']),
+          P('Marco Reus', 'MF', 2012, 2024, ['Reus']),
+          P('Mats Hummels', 'DF', 2008, 2024, ['Hummels']),
+          P('Jude Bellingham', 'MF', 2020, 2023, ['Bellingham']),
+          P('Erling Haaland', 'FW', 2020, 2022, ['Haaland']),
+          P('Jadon Sancho', 'FW', 2017, 2024, ['Sancho']),
+          P('Achraf Hakimi', 'DF', 2018, 2020, ['Hakimi']),
+          P('Christian Pulisic', 'FW', 2016, 2019, ['Pulisic']),
+          P('Ousmane Dembélé', 'FW', 2016, 2017, ['Dembele']),
+          P('Pierre-Emerick Aubameyang', 'FW', 2013, 2018, ['Aubameyang']),
+          P('Robert Lewandowski', 'FW', 2010, 2014, ['Lewandowski']),
+          P('İlkay Gündoğan', 'MF', 2011, 2016, ['Gundogan']),
+          P('Mario Götze', 'MF', 2009, 2020, ['Gotze']),
+          P('Shinji Kagawa', 'MF', 2010, 2019, ['Kagawa']),
+          P('Łukasz Piszczek', 'DF', 2010, 2021, ['Piszczek']),
+          P('Jakub Błaszczykowski', 'MF', 2007, 2016, ['Blaszczykowski', 'Kuba']),
+          P('Nuri Şahin', 'MF', 2005, 2018, ['Sahin']),
+          P('Tomáš Rosický', 'MF', 2001, 2006, ['Rosicky']),
+          P('Matthias Sammer', 'DF', 1993, 1998, ['Sammer'])
+        ]
+      },
+      juventus: {
+        name: 'Juventus', badge: '🦓', league: 'Serie A',
+        players: [
+          P('Dušan Vlahović', 'FW', 2022, 2026, ['Vlahovic']),
+          P('Kenan Yıldız', 'FW', 2023, 2026, ['Yildiz']),
+          P('Gleison Bremer', 'DF', 2022, 2026, ['Bremer']),
+          P('Manuel Locatelli', 'MF', 2021, 2026, ['Locatelli']),
+          P('Teun Koopmeiners', 'MF', 2024, 2026, ['Koopmeiners']),
+          P('Khéphren Thuram', 'MF', 2024, 2026, ['Thuram']),
+          P('Andrea Cambiaso', 'DF', 2023, 2026, ['Cambiaso']),
+          P('Federico Chiesa', 'FW', 2020, 2024, ['Chiesa']),
+          P('Adrien Rabiot', 'MF', 2019, 2024, ['Rabiot']),
+          P('Paulo Dybala', 'FW', 2015, 2022, ['Dybala']),
+          P('Cristiano Ronaldo', 'FW', 2018, 2021, ['Ronaldo', 'CR7']),
+          P('Giorgio Chiellini', 'DF', 2005, 2022, ['Chiellini']),
+          P('Leonardo Bonucci', 'DF', 2010, 2023, ['Bonucci']),
+          P('Gianluigi Buffon', 'GK', 2001, 2021, ['Buffon']),
+          P('Paul Pogba', 'MF', 2012, 2024, ['Pogba']),
+          P('Andrea Pirlo', 'MF', 2011, 2015, ['Pirlo']),
+          P('Arturo Vidal', 'MF', 2011, 2015, ['Vidal']),
+          P('Carlos Tevez', 'FW', 2013, 2015, ['Tevez']),
+          P('Claudio Marchisio', 'MF', 2006, 2018, ['Marchisio']),
+          P('Alessandro Del Piero', 'FW', 1993, 2012, ['Del Piero']),
+          P('Pavel Nedvěd', 'MF', 2001, 2009, ['Nedved']),
+          P('David Trezeguet', 'FW', 2000, 2010, ['Trezeguet']),
+          P('Zinedine Zidane', 'MF', 1996, 2001, ['Zidane']),
+          P('Fabio Cannavaro', 'DF', 2004, 2010, ['Cannavaro']),
+          P('Roberto Baggio', 'FW', 1990, 1995, ['Baggio'])
+        ]
+      },
+      acmilan: {
+        name: 'AC Milan', badge: '⚫', league: 'Serie A',
+        players: [
+          P('Rafael Leão', 'FW', 2019, 2026, ['Leao']),
+          P('Christian Pulisic', 'FW', 2023, 2026, ['Pulisic']),
+          P('Theo Hernández', 'DF', 2019, 2026, ['Theo Hernandez', 'Hernandez']),
+          P('Mike Maignan', 'GK', 2021, 2026, ['Maignan']),
+          P('Tijjani Reijnders', 'MF', 2023, 2026, ['Reijnders']),
+          P('Fikayo Tomori', 'DF', 2021, 2026, ['Tomori']),
+          P('Olivier Giroud', 'FW', 2021, 2024, ['Giroud']),
+          P('Sandro Tonali', 'MF', 2020, 2023, ['Tonali']),
+          P('Zlatan Ibrahimović', 'FW', 2010, 2023, ['Ibrahimovic', 'Zlatan']),
+          P('Gianluigi Donnarumma', 'GK', 2015, 2021, ['Donnarumma']),
+          P('Franck Kessié', 'MF', 2017, 2022, ['Kessie']),
+          P('Thiago Silva', 'DF', 2009, 2012, ['Silva']),
+          P('Kaká', 'MF', 2003, 2014, ['Kaka']),
+          P('Andrea Pirlo', 'MF', 2001, 2011, ['Pirlo']),
+          P('Clarence Seedorf', 'MF', 2002, 2012, ['Seedorf']),
+          P('Gennaro Gattuso', 'MF', 1999, 2012, ['Gattuso']),
+          P('Filippo Inzaghi', 'FW', 2001, 2012, ['Inzaghi']),
+          P('Alessandro Nesta', 'DF', 2002, 2012, ['Nesta']),
+          P('Paolo Maldini', 'DF', 1985, 2009, ['Maldini']),
+          P('Andriy Shevchenko', 'FW', 1999, 2009, ['Shevchenko']),
+          P('Cafu', 'DF', 2003, 2008, []),
+          P('Dida', 'GK', 2000, 2010, []),
+          P('Franco Baresi', 'DF', 1977, 1997, ['Baresi']),
+          P('Marco van Basten', 'FW', 1987, 1995, ['Van Basten']),
+          P('Ruud Gullit', 'MF', 1987, 1994, ['Gullit'])
+        ]
+      },
+      inter: {
+        name: 'Inter Milan', badge: '🐍', league: 'Serie A',
+        players: [
+          P('Lautaro Martínez', 'FW', 2018, 2026, ['Lautaro', 'Martinez']),
+          P('Marcus Thuram', 'FW', 2023, 2026, ['Thuram']),
+          P('Nicolò Barella', 'MF', 2019, 2026, ['Barella']),
+          P('Alessandro Bastoni', 'DF', 2019, 2026, ['Bastoni']),
+          P('Federico Dimarco', 'DF', 2021, 2026, ['Dimarco']),
+          P('Hakan Çalhanoğlu', 'MF', 2021, 2026, ['Calhanoglu']),
+          P('Yann Sommer', 'GK', 2023, 2026, ['Sommer']),
+          P('Denzel Dumfries', 'DF', 2021, 2026, ['Dumfries']),
+          P('Henrikh Mkhitaryan', 'MF', 2022, 2026, ['Mkhitaryan']),
+          P('Benjamin Pavard', 'DF', 2023, 2026, ['Pavard']),
+          P('Romelu Lukaku', 'FW', 2019, 2023, ['Lukaku']),
+          P('Marcelo Brozović', 'MF', 2015, 2023, ['Brozovic']),
+          P('Milan Škriniar', 'DF', 2017, 2023, ['Skriniar']),
+          P('Achraf Hakimi', 'DF', 2020, 2021, ['Hakimi']),
+          P('Mauro Icardi', 'FW', 2013, 2019, ['Icardi']),
+          P('Samir Handanović', 'GK', 2012, 2023, ['Handanovic']),
+          P('Javier Zanetti', 'DF', 1995, 2014, ['Zanetti']),
+          P('Wesley Sneijder', 'MF', 2009, 2013, ['Sneijder']),
+          P('Samuel Eto\'o', 'FW', 2009, 2011, ['Etoo']),
+          P('Diego Milito', 'FW', 2009, 2014, ['Milito']),
+          P('Esteban Cambiasso', 'MF', 2004, 2014, ['Cambiasso']),
+          P('Zlatan Ibrahimović', 'FW', 2006, 2009, ['Ibrahimovic', 'Zlatan']),
+          P('Adriano', 'FW', 2001, 2009, []),
+          P('Ronaldo Nazário', 'FW', 1997, 2002, ['Ronaldo', 'R9']),
+          P('Lothar Matthäus', 'MF', 1988, 1992, ['Matthaus'])
+        ]
+      },
+      psg: {
+        name: 'Paris Saint-Germain', badge: '🗼', league: 'Ligue 1',
+        players: [
+          P('Ousmane Dembélé', 'FW', 2023, 2026, ['Dembele']),
+          P('Achraf Hakimi', 'DF', 2021, 2026, ['Hakimi']),
+          P('Vitinha', 'MF', 2022, 2026, []),
+          P('Bradley Barcola', 'FW', 2023, 2026, ['Barcola']),
+          P('Warren Zaïre-Emery', 'MF', 2022, 2026, ['Zaire Emery']),
+          P('Marquinhos', 'DF', 2013, 2026, []),
+          P('Gianluigi Donnarumma', 'GK', 2021, 2026, ['Donnarumma']),
+          P('Nuno Mendes', 'DF', 2021, 2026, ['Mendes']),
+          P('João Neves', 'MF', 2024, 2026, ['Joao Neves', 'Neves']),
+          P('Kylian Mbappé', 'FW', 2017, 2024, ['Mbappe']),
+          P('Lionel Messi', 'FW', 2021, 2023, ['Messi']),
+          P('Neymar', 'FW', 2017, 2023, []),
+          P('Marco Verratti', 'MF', 2012, 2023, ['Verratti']),
+          P('Ángel Di María', 'MF', 2015, 2022, ['Di Maria']),
+          P('Edinson Cavani', 'FW', 2013, 2020, ['Cavani']),
+          P('Thiago Silva', 'DF', 2012, 2020, ['Silva']),
+          P('Zlatan Ibrahimović', 'FW', 2012, 2016, ['Ibrahimovic', 'Zlatan']),
+          P('Blaise Matuidi', 'MF', 2011, 2017, ['Matuidi']),
+          P('Presnel Kimpembe', 'DF', 2014, 2025, ['Kimpembe']),
+          P('Ronaldinho', 'FW', 2001, 2003, []),
+          P('Pauleta', 'FW', 2003, 2008, []),
+          P('Jay-Jay Okocha', 'MF', 1998, 2002, ['Okocha']),
+          P('George Weah', 'FW', 1992, 1995, ['Weah'])
+        ]
+      }
+    };
+
+    const SERIE_A_CLUBS = [
+      { name: 'AC Milan', years: '2000–26', l1: true, l2: true, l3: true, aliases: ['Milan'] },
+      { name: 'Ancona', years: '2003–04', l1: false, l2: false, l3: true, aliases: ['AC Ancona'] },
+      { name: 'Ascoli', years: '2005–07', l1: false, l2: false, l3: true, aliases: ['Ascoli Calcio'] },
+      { name: 'Atalanta', years: '2000–03, 2004–05, 2006–10, 2011–26', l1: true, l2: true, l3: true, aliases: ['Atalanta BC'] },
+      { name: 'Bari', years: '2000–01, 2009–11', l1: false, l2: true, l3: true, aliases: ['AS Bari', 'SSC Bari'] },
+      { name: 'Benevento', years: '2017–18, 2020–21', l1: true, l2: true, l3: true, aliases: ['Benevento Calcio'] },
+      { name: 'Bologna', years: '2000–05, 2008–14, 2015–26', l1: true, l2: true, l3: true, aliases: ['Bologna FC'] },
+      { name: 'Brescia', years: '2000–05, 2010–11, 2019–20', l1: false, l2: true, l3: true, aliases: ['Brescia Calcio'] },
+      { name: 'Cagliari', years: '2004–15, 2016–22, 2023–26', l1: true, l2: true, l3: true, aliases: ['Cagliari Calcio'] },
+      { name: 'Carpi', years: '2015–16', l1: false, l2: true, l3: true, aliases: ['Carpi FC'] },
+      { name: 'Catania', years: '2006–14', l1: false, l2: true, l3: true, aliases: ['Calcio Catania'] },
+      { name: 'Cesena', years: '2010–12, 2014–15', l1: false, l2: true, l3: true, aliases: ['AC Cesena'] },
+      { name: 'Chievo', years: '2001–07, 2008–19', l1: false, l2: true, l3: true, aliases: ['ChievoVerona', 'Chievo Verona'] },
+      { name: 'Como', years: '2002–03, 2024–26', l1: true, l2: true, l3: true, aliases: ['Como 1907'] },
+      { name: 'Cremonese', years: '2022–23, 2025–26', l1: true, l2: true, l3: true, aliases: ['US Cremonese'] },
+      { name: 'Crotone', years: '2016–18, 2020–21', l1: true, l2: true, l3: true, aliases: ['FC Crotone'] },
+      { name: 'Empoli', years: '2002–04, 2005–08, 2014–17, 2018–19, 2021–25', l1: true, l2: true, l3: true, aliases: ['Empoli FC'] },
+      { name: 'Fiorentina', years: '2000–02, 2004–26', l1: true, l2: true, l3: true, aliases: ['ACF Fiorentina'] },
+      { name: 'Frosinone', years: '2015–16, 2018–19, 2023–24, 2026', l1: true, l2: true, l3: true, aliases: ['Frosinone Calcio'] },
+      { name: 'Genoa', years: '2007–22, 2023–26', l1: true, l2: true, l3: true, aliases: ['Genoa CFC'] },
+      { name: 'Hellas Verona', years: '2000–02, 2013–16, 2017–18, 2019–26', l1: true, l2: true, l3: true, aliases: ['Verona'] },
+      { name: 'Inter Milan', years: '2000–26', l1: true, l2: true, l3: true, aliases: ['Inter', 'Internazionale'] },
+      { name: 'Juventus', years: '2000–06, 2007–26', l1: true, l2: true, l3: true, aliases: ['Juve', 'Juventus FC'] },
+      { name: 'Lazio', years: '2000–26', l1: true, l2: true, l3: true, aliases: ['SS Lazio'] },
+      { name: 'Lecce', years: '2000–02, 2003–06, 2008–09, 2010–12, 2019–20, 2022–26', l1: true, l2: true, l3: true, aliases: ['US Lecce'] },
+      { name: 'Livorno', years: '2004–08, 2009–10, 2013–14', l1: false, l2: true, l3: true, aliases: ['AS Livorno'] },
+      { name: 'Messina', years: '2004–07', l1: false, l2: false, l3: true, aliases: ['ACR Messina'] },
+      { name: 'Modena', years: '2002–04', l1: false, l2: false, l3: true, aliases: ['Modena FC'] },
+      { name: 'Monza', years: '2022–25, 2026', l1: true, l2: true, l3: true, aliases: ['AC Monza'] },
+      { name: 'Napoli', years: '2000–01, 2007–26', l1: true, l2: true, l3: true, aliases: ['SSC Napoli'] },
+      { name: 'Novara', years: '2011–12', l1: false, l2: true, l3: true, aliases: ['Novara Calcio'] },
+      { name: 'Palermo', years: '2004–13, 2014–17', l1: false, l2: true, l3: true, aliases: ['US Palermo'] },
+      { name: 'Parma', years: '2000–08, 2009–15, 2018–21, 2024–26', l1: true, l2: true, l3: true, aliases: ['Parma Calcio'] },
+      { name: 'Perugia', years: '2000–04', l1: false, l2: false, l3: true, aliases: ['AC Perugia'] },
+      { name: 'Pescara', years: '2012–13, 2016–17', l1: false, l2: true, l3: true, aliases: ['Delfino Pescara'] },
+      { name: 'Piacenza', years: '2001–03', l1: false, l2: false, l3: true, aliases: ['Piacenza Calcio'] },
+      { name: 'Pisa', years: '2025–26', l1: true, l2: true, l3: true, aliases: ['Pisa SC'] },
+      { name: 'Reggina', years: '2000–01, 2002–09', l1: false, l2: false, l3: true, aliases: ['Reggina 1914'] },
+      { name: 'Roma', years: '2000–26', l1: true, l2: true, l3: true, aliases: ['AS Roma'] },
+      { name: 'Salernitana', years: '2021–24', l1: true, l2: true, l3: true, aliases: ['US Salernitana'] },
+      { name: 'Sampdoria', years: '2003–11, 2012–23', l1: true, l2: true, l3: true, aliases: ['Samp', 'UC Sampdoria'] },
+      { name: 'Sassuolo', years: '2013–24, 2025–26', l1: true, l2: true, l3: true, aliases: ['US Sassuolo'] },
+      { name: 'Siena', years: '2003–10, 2011–13', l1: false, l2: true, l3: true, aliases: ['AC Siena'] },
+      { name: 'SPAL', years: '2017–20', l1: false, l2: true, l3: true, aliases: [] },
+      { name: 'Spezia', years: '2020–23', l1: true, l2: true, l3: true, aliases: ['Spezia Calcio'] },
+      { name: 'Torino', years: '2001–03, 2006–09, 2012–26', l1: true, l2: true, l3: true, aliases: ['Torino FC'] },
+      { name: 'Treviso', years: '2005–06', l1: false, l2: false, l3: true, aliases: ['Treviso FBC'] },
+      { name: 'Udinese', years: '2000–26', l1: true, l2: true, l3: true, aliases: ['Udinese Calcio'] },
+      { name: 'Venezia', years: '2001–02, 2021–22, 2024–25, 2026', l1: true, l2: true, l3: true, aliases: ['Venezia FC'] },
+      { name: 'Vicenza', years: '2000–01', l1: false, l2: false, l3: true, aliases: ['LR Vicenza'] }
+    ];
+
+    const TOP5_LEAGUES = [
+      {
+        id: 'pl', name: 'Premier League', country: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 England',
+        clubs: [
+          { name: 'AFC Bournemouth', l1: true, l2: true, l3: true, aliases: ['Bournemouth'] },
+          { name: 'Arsenal', l1: true, l2: true, l3: true, aliases: ['Gunners'] },
+          { name: 'Aston Villa', l1: true, l2: true, l3: true, aliases: ['Villa'] },
+          { name: 'Birmingham City', l1: false, l2: true, l3: true, aliases: ['Birmingham'] },
+          { name: 'Blackburn Rovers', l1: false, l2: true, l3: true, aliases: ['Blackburn'] },
+          { name: 'Blackpool', l1: false, l2: true, l3: true, aliases: [] },
+          { name: 'Bolton Wanderers', l1: false, l2: true, l3: true, aliases: ['Bolton'] },
+          { name: 'Bradford City', l1: false, l2: false, l3: true, aliases: ['Bradford'] },
+          { name: 'Brentford', l1: true, l2: true, l3: true, aliases: [] },
+          { name: 'Brighton & Hove Albion', l1: true, l2: true, l3: true, aliases: ['Brighton', 'Brighton and Hove Albion'] },
+          { name: 'Burnley', l1: true, l2: true, l3: true, aliases: [] },
+          { name: 'Cardiff City', l1: false, l2: true, l3: true, aliases: ['Cardiff'] },
+          { name: 'Charlton Athletic', l1: false, l2: false, l3: true, aliases: ['Charlton'] },
+          { name: 'Chelsea', l1: true, l2: true, l3: true, aliases: [] },
+          { name: 'Coventry City', l1: true, l2: true, l3: true, aliases: ['Coventry'] },
+          { name: 'Crystal Palace', l1: true, l2: true, l3: true, aliases: ['Palace'] },
+          { name: 'Derby County', l1: false, l2: false, l3: true, aliases: ['Derby'] },
+          { name: 'Everton', l1: true, l2: true, l3: true, aliases: [] },
+          { name: 'Fulham', l1: true, l2: true, l3: true, aliases: [] },
+          { name: 'Huddersfield Town', l1: false, l2: true, l3: true, aliases: ['Huddersfield'] },
+          { name: 'Hull City', l1: true, l2: true, l3: true, aliases: ['Hull'] },
+          { name: 'Ipswich Town', l1: true, l2: true, l3: true, aliases: ['Ipswich'] },
+          { name: 'Leeds United', l1: true, l2: true, l3: true, aliases: ['Leeds'] },
+          { name: 'Leicester City', l1: true, l2: true, l3: true, aliases: ['Leicester'] },
+          { name: 'Liverpool', l1: true, l2: true, l3: true, aliases: [] },
+          { name: 'Luton Town', l1: true, l2: true, l3: true, aliases: ['Luton'] },
+          { name: 'Manchester City', l1: true, l2: true, l3: true, aliases: ['Man City'] },
+          { name: 'Manchester United', l1: true, l2: true, l3: true, aliases: ['Man Utd', 'Man United'] },
+          { name: 'Middlesbrough', l1: false, l2: true, l3: true, aliases: ['Boro'] },
+          { name: 'Newcastle United', l1: true, l2: true, l3: true, aliases: ['Newcastle'] },
+          { name: 'Norwich City', l1: true, l2: true, l3: true, aliases: ['Norwich'] },
+          { name: 'Nottingham Forest', l1: true, l2: true, l3: true, aliases: ['Forest', 'Notts Forest', 'Nottm Forest'] },
+          { name: 'Portsmouth', l1: false, l2: false, l3: true, aliases: ['Pompey'] },
+          { name: 'Queens Park Rangers', l1: false, l2: true, l3: true, aliases: ['QPR'] },
+          { name: 'Reading', l1: false, l2: true, l3: true, aliases: [] },
+          { name: 'Sheffield United', l1: true, l2: true, l3: true, aliases: ['Sheff Utd', 'Sheffield Utd'] },
+          { name: 'Southampton', l1: true, l2: true, l3: true, aliases: ['Saints'] },
+          { name: 'Stoke City', l1: false, l2: true, l3: true, aliases: ['Stoke'] },
+          { name: 'Sunderland', l1: true, l2: true, l3: true, aliases: [] },
+          { name: 'Swansea City', l1: false, l2: true, l3: true, aliases: ['Swansea'] },
+          { name: 'Tottenham Hotspur', l1: true, l2: true, l3: true, aliases: ['Tottenham', 'Spurs'] },
+          { name: 'Watford', l1: true, l2: true, l3: true, aliases: [] },
+          { name: 'West Bromwich Albion', l1: true, l2: true, l3: true, aliases: ['West Brom', 'WBA'] },
+          { name: 'West Ham United', l1: true, l2: true, l3: true, aliases: ['West Ham'] },
+          { name: 'Wigan Athletic', l1: false, l2: true, l3: true, aliases: ['Wigan'] },
+          { name: 'Wolverhampton Wanderers', l1: true, l2: true, l3: true, aliases: ['Wolves', 'Wolverhampton'] }
+        ].sort((a, b) => a.name.localeCompare(b.name))
+      },
+      {
+        id: 'laliga', name: 'La Liga', country: '🇪🇸 Spain',
+        clubs: [
+          { name: 'Albacete', l1: false, l2: false, l3: true, aliases: ['Albacete Balompie'] },
+          { name: 'Almería', l1: true, l2: true, l3: true, aliases: ['Almeria', 'UD Almeria'] },
+          { name: 'Athletic Club', l1: true, l2: true, l3: true, aliases: ['Athletic Bilbao', 'Bilbao'] },
+          { name: 'Atlético Madrid', l1: true, l2: true, l3: true, aliases: ['Atletico', 'Atletico Madrid', 'Atleti'] },
+          { name: 'Barcelona', l1: true, l2: true, l3: true, aliases: ['FC Barcelona', 'Barca'] },
+          { name: 'Cádiz', l1: true, l2: true, l3: true, aliases: ['Cadiz', 'Cadiz CF'] },
+          { name: 'Celta Vigo', l1: true, l2: true, l3: true, aliases: ['Celta'] },
+          { name: 'Córdoba', l1: false, l2: true, l3: true, aliases: ['Cordoba', 'Cordoba CF'] },
+          { name: 'Deportivo Alavés', l1: true, l2: true, l3: true, aliases: ['Alaves'] },
+          { name: 'Deportivo La Coruña', l1: true, l2: true, l3: true, aliases: ['Deportivo', 'La Coruna', 'Depor'] },
+          { name: 'Eibar', l1: true, l2: true, l3: true, aliases: ['SD Eibar'] },
+          { name: 'Elche', l1: true, l2: true, l3: true, aliases: ['Elche CF'] },
+          { name: 'Espanyol', l1: true, l2: true, l3: true, aliases: ['RCD Espanyol'] },
+          { name: 'Getafe', l1: true, l2: true, l3: true, aliases: ['Getafe CF'] },
+          { name: 'Gimnàstic de Tarragona', l1: false, l2: false, l3: true, aliases: ['Gimnastic', 'Nastic'] },
+          { name: 'Girona', l1: true, l2: true, l3: true, aliases: ['Girona FC'] },
+          { name: 'Granada', l1: true, l2: true, l3: true, aliases: ['Granada CF'] },
+          { name: 'Hércules', l1: false, l2: true, l3: true, aliases: ['Hercules', 'Hercules CF'] },
+          { name: 'Huesca', l1: true, l2: true, l3: true, aliases: ['SD Huesca'] },
+          { name: 'Las Palmas', l1: true, l2: true, l3: true, aliases: ['UD Las Palmas'] },
+          { name: 'Leganés', l1: true, l2: true, l3: true, aliases: ['Leganes', 'CD Leganes'] },
+          { name: 'Levante', l1: true, l2: true, l3: true, aliases: ['Levante UD'] },
+          { name: 'Málaga', l1: true, l2: true, l3: true, aliases: ['Malaga', 'Malaga CF'] },
+          { name: 'Mallorca', l1: true, l2: true, l3: true, aliases: ['RCD Mallorca'] },
+          { name: 'Numancia', l1: false, l2: false, l3: true, aliases: ['CD Numancia'] },
+          { name: 'Osasuna', l1: true, l2: true, l3: true, aliases: ['CA Osasuna'] },
+          { name: 'Racing Santander', l1: true, l2: true, l3: true, aliases: ['Racing', 'Santander'] },
+          { name: 'Rayo Vallecano', l1: true, l2: true, l3: true, aliases: ['Rayo'] },
+          { name: 'Real Betis', l1: true, l2: true, l3: true, aliases: ['Betis'] },
+          { name: 'Real Madrid', l1: true, l2: true, l3: true, aliases: [] },
+          { name: 'Real Murcia', l1: false, l2: false, l3: true, aliases: ['Murcia'] },
+          { name: 'Real Oviedo', l1: true, l2: true, l3: true, aliases: ['Oviedo'] },
+          { name: 'Real Sociedad', l1: true, l2: true, l3: true, aliases: ['Sociedad', 'La Real'] },
+          { name: 'Real Valladolid', l1: true, l2: true, l3: true, aliases: ['Valladolid'] },
+          { name: 'Real Zaragoza', l1: false, l2: true, l3: true, aliases: ['Zaragoza'] },
+          { name: 'Recreativo de Huelva', l1: false, l2: false, l3: true, aliases: ['Recreativo', 'Recre'] },
+          { name: 'Sevilla', l1: true, l2: true, l3: true, aliases: ['Sevilla FC'] },
+          { name: 'Sporting Gijón', l1: false, l2: true, l3: true, aliases: ['Sporting Gijon', 'Gijon'] },
+          { name: 'Tenerife', l1: false, l2: false, l3: true, aliases: ['CD Tenerife'] },
+          { name: 'Valencia', l1: true, l2: true, l3: true, aliases: ['Valencia CF'] },
+          { name: 'Villarreal', l1: true, l2: true, l3: true, aliases: ['Villarreal CF'] },
+          { name: 'Xerez', l1: false, l2: false, l3: true, aliases: ['Xerez CD'] }
+        ].sort((a, b) => a.name.localeCompare(b.name))
+      },
+      {
+        id: 'seriea', name: 'Serie A', country: '🇮🇹 Italy',
+        clubs: SERIE_A_CLUBS.map(c => ({ name: c.name, l1: c.l1, l2: c.l2, l3: c.l3, aliases: c.aliases }))
+      },
+      {
+        id: 'bundesliga', name: 'Bundesliga', country: '🇩🇪 Germany',
+        clubs: [
+          { name: '1. FC Heidenheim', l1: true, l2: true, l3: true, aliases: ['Heidenheim', 'FC Heidenheim'] },
+          { name: '1. FC Kaiserslautern', l1: false, l2: true, l3: true, aliases: ['Kaiserslautern', 'FC Kaiserslautern'] },
+          { name: '1. FC Köln', l1: true, l2: true, l3: true, aliases: ['Koln', 'Cologne', 'FC Koln'] },
+          { name: '1. FC Nürnberg', l1: false, l2: true, l3: true, aliases: ['Nurnberg', 'Nuremberg', 'FC Nurnberg'] },
+          { name: '1860 Munich', l1: false, l2: false, l3: true, aliases: ['TSV 1860 Munich', '1860 Munchen'] },
+          { name: 'Alemannia Aachen', l1: false, l2: false, l3: true, aliases: ['Aachen'] },
+          { name: 'Arminia Bielefeld', l1: true, l2: true, l3: true, aliases: ['Bielefeld'] },
+          { name: 'Bayer Leverkusen', l1: true, l2: true, l3: true, aliases: ['Leverkusen'] },
+          { name: 'Bayern Munich', l1: true, l2: true, l3: true, aliases: ['Bayern'] },
+          { name: 'Borussia Dortmund', l1: true, l2: true, l3: true, aliases: ['Dortmund', 'BVB'] },
+          { name: 'Borussia Mönchengladbach', l1: true, l2: true, l3: true, aliases: ['Monchengladbach', 'Gladbach'] },
+          { name: 'Darmstadt 98', l1: true, l2: true, l3: true, aliases: ['Darmstadt', 'SV Darmstadt 98'] },
+          { name: 'Eintracht Braunschweig', l1: false, l2: true, l3: true, aliases: ['Braunschweig'] },
+          { name: 'Eintracht Frankfurt', l1: true, l2: true, l3: true, aliases: ['Frankfurt'] },
+          { name: 'Energie Cottbus', l1: false, l2: false, l3: true, aliases: ['Cottbus'] },
+          { name: 'FC Augsburg', l1: true, l2: true, l3: true, aliases: ['Augsburg'] },
+          { name: 'FC Ingolstadt', l1: false, l2: true, l3: true, aliases: ['Ingolstadt', 'Ingolstadt 04'] },
+          { name: 'FC St. Pauli', l1: true, l2: true, l3: true, aliases: ['St Pauli', 'St. Pauli'] },
+          { name: 'Fortuna Düsseldorf', l1: false, l2: true, l3: true, aliases: ['Fortuna Dusseldorf', 'Dusseldorf'] },
+          { name: 'Greuther Fürth', l1: true, l2: true, l3: true, aliases: ['Greuther Furth', 'Furth'] },
+          { name: 'Hamburger SV', l1: true, l2: true, l3: true, aliases: ['Hamburg', 'HSV'] },
+          { name: 'Hannover 96', l1: false, l2: true, l3: true, aliases: ['Hannover'] },
+          { name: 'Hansa Rostock', l1: false, l2: false, l3: true, aliases: ['Rostock'] },
+          { name: 'Hertha BSC', l1: true, l2: true, l3: true, aliases: ['Hertha', 'Hertha Berlin'] },
+          { name: 'Holstein Kiel', l1: true, l2: true, l3: true, aliases: ['Kiel'] },
+          { name: 'Karlsruher SC', l1: false, l2: false, l3: true, aliases: ['Karlsruhe', 'KSC'] },
+          { name: 'Mainz 05', l1: true, l2: true, l3: true, aliases: ['Mainz'] },
+          { name: 'MSV Duisburg', l1: false, l2: false, l3: true, aliases: ['Duisburg'] },
+          { name: 'RB Leipzig', l1: true, l2: true, l3: true, aliases: ['Leipzig'] },
+          { name: 'SC Freiburg', l1: true, l2: true, l3: true, aliases: ['Freiburg'] },
+          { name: 'SC Paderborn', l1: true, l2: true, l3: true, aliases: ['Paderborn'] },
+          { name: 'Schalke 04', l1: true, l2: true, l3: true, aliases: ['Schalke'] },
+          { name: 'SpVgg Unterhaching', l1: false, l2: false, l3: true, aliases: ['Unterhaching'] },
+          { name: 'SV Elversberg', l1: true, l2: true, l3: true, aliases: ['Elversberg', 'SC Elversberg'] },
+          { name: 'TSG Hoffenheim', l1: true, l2: true, l3: true, aliases: ['Hoffenheim'] },
+          { name: 'Union Berlin', l1: true, l2: true, l3: true, aliases: [] },
+          { name: 'VfB Stuttgart', l1: true, l2: true, l3: true, aliases: ['Stuttgart'] },
+          { name: 'VfL Bochum', l1: true, l2: true, l3: true, aliases: ['Bochum'] },
+          { name: 'VfL Wolfsburg', l1: true, l2: true, l3: true, aliases: ['Wolfsburg'] },
+          { name: 'Werder Bremen', l1: true, l2: true, l3: true, aliases: ['Bremen'] }
+        ].sort((a, b) => a.name.localeCompare(b.name))
+      },
+      {
+        id: 'ligue1', name: 'Ligue 1', country: '🇫🇷 France',
+        clubs: [
+          { name: 'Ajaccio', l1: true, l2: true, l3: true, aliases: ['AC Ajaccio'] },
+          { name: 'Amiens', l1: false, l2: true, l3: true, aliases: ['Amiens SC'] },
+          { name: 'Angers', l1: true, l2: true, l3: true, aliases: ['Angers SCO'] },
+          { name: 'Arles-Avignon', l1: false, l2: true, l3: true, aliases: ['Arles', 'AC Arles-Avignon'] },
+          { name: 'Auxerre', l1: true, l2: true, l3: true, aliases: ['AJ Auxerre'] },
+          { name: 'Bastia', l1: false, l2: true, l3: true, aliases: ['SC Bastia'] },
+          { name: 'Bordeaux', l1: true, l2: true, l3: true, aliases: ['Girondins de Bordeaux'] },
+          { name: 'Boulogne', l1: false, l2: false, l3: true, aliases: ['US Boulogne'] },
+          { name: 'Brest', l1: true, l2: true, l3: true, aliases: ['Stade Brestois'] },
+          { name: 'Caen', l1: false, l2: true, l3: true, aliases: ['SM Caen'] },
+          { name: 'Clermont', l1: true, l2: true, l3: true, aliases: ['Clermont Foot'] },
+          { name: 'Dijon', l1: true, l2: true, l3: true, aliases: ['Dijon FCO'] },
+          { name: 'Evian', l1: false, l2: true, l3: true, aliases: ['Evian TG', 'Evian Thonon Gaillard', 'Thonon Evian'] },
+          { name: 'Gazélec Ajaccio', l1: false, l2: true, l3: true, aliases: ['Gazelec Ajaccio', 'GFCA'] },
+          { name: 'Grenoble', l1: false, l2: false, l3: true, aliases: ['Grenoble Foot 38'] },
+          { name: 'Guingamp', l1: false, l2: true, l3: true, aliases: ['EA Guingamp'] },
+          { name: 'Istres', l1: false, l2: false, l3: true, aliases: ['FC Istres'] },
+          { name: 'Le Havre', l1: true, l2: true, l3: true, aliases: ['HAC'] },
+          { name: 'Le Mans', l1: true, l2: true, l3: true, aliases: ['Le Mans FC'] },
+          { name: 'Lens', l1: true, l2: true, l3: true, aliases: ['RC Lens'] },
+          { name: 'Lille', l1: true, l2: true, l3: true, aliases: ['LOSC', 'LOSC Lille'] },
+          { name: 'Lorient', l1: true, l2: true, l3: true, aliases: ['FC Lorient'] },
+          { name: 'Lyon', l1: true, l2: true, l3: true, aliases: ['Olympique Lyonnais', 'OL'] },
+          { name: 'Marseille', l1: true, l2: true, l3: true, aliases: ['Olympique de Marseille', 'OM'] },
+          { name: 'Metz', l1: true, l2: true, l3: true, aliases: ['FC Metz'] },
+          { name: 'Monaco', l1: true, l2: true, l3: true, aliases: ['AS Monaco'] },
+          { name: 'Montpellier', l1: true, l2: true, l3: true, aliases: ['MHSC'] },
+          { name: 'Nancy', l1: false, l2: true, l3: true, aliases: ['AS Nancy'] },
+          { name: 'Nantes', l1: true, l2: true, l3: true, aliases: ['FC Nantes'] },
+          { name: 'Nice', l1: true, l2: true, l3: true, aliases: ['OGC Nice'] },
+          { name: 'Nîmes', l1: true, l2: true, l3: true, aliases: ['Nimes', 'Nimes Olympique'] },
+          { name: 'Paris FC', l1: true, l2: true, l3: true, aliases: [] },
+          { name: 'Paris Saint-Germain', l1: true, l2: true, l3: true, aliases: ['PSG', 'Paris SG'] },
+          { name: 'Reims', l1: true, l2: true, l3: true, aliases: ['Stade de Reims'] },
+          { name: 'Rennes', l1: true, l2: true, l3: true, aliases: ['Stade Rennais'] },
+          { name: 'Saint-Étienne', l1: true, l2: true, l3: true, aliases: ['Saint-Etienne', 'St Etienne', 'ASSE'] },
+          { name: 'Sedan', l1: false, l2: false, l3: true, aliases: ['CS Sedan'] },
+          { name: 'Sochaux', l1: false, l2: true, l3: true, aliases: ['FC Sochaux'] },
+          { name: 'Strasbourg', l1: true, l2: true, l3: true, aliases: ['RC Strasbourg'] },
+          { name: 'Toulouse', l1: true, l2: true, l3: true, aliases: ['Toulouse FC'] },
+          { name: 'Troyes', l1: true, l2: true, l3: true, aliases: ['ESTAC Troyes'] },
+          { name: 'Valenciennes', l1: false, l2: true, l3: true, aliases: ['Valenciennes FC'] }
+        ].sort((a, b) => a.name.localeCompare(b.name))
+      }
+    ];
+
+    // =========================================================================
+    // 4. APPLICATION STATE & PERSISTENCE
+    // =========================================================================
+    const state = {
+      mode: 'seriea',
+      serieALevel: 1,
+      top5Level: 1,
+      decades: 2,
+      targetCount: 10,
+      countryKey: 'france',
+      clubKey: 'realmadrid',
+      guessed: [],
+      revealedMissed: false,
+      finished: false,
+      streak: 0,
+      elapsedSec: 0,
+      timerId: null,
+      timerStarted: false,
+      bests: {}
+    };
+
+    try {
+      const saved = localStorage.getItem('pitchmind_bests_v1');
+      if (saved) state.bests = JSON.parse(saved);
+    } catch (_) {}
+
+    function saveBest(key, scoreText) {
+      state.bests[key] = scoreText;
+      try {
+        localStorage.setItem('pitchmind_bests_v1', JSON.stringify(state.bests));
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 5. DOM REFERENCES & HELPERS
+    // =========================================================================
+    const el = {
+      modeTabs: document.querySelectorAll('.mode-tab'),
+      streakDisplay: document.getElementById('streak-display'),
+      muteBtn: document.getElementById('mute-btn'),
+      muteIcon: document.getElementById('mute-icon'),
+      challengeBadge: document.getElementById('challenge-badge'),
+      challengeKicker: document.getElementById('challenge-kicker'),
+      challengeTitle: document.getElementById('challenge-title'),
+      challengeSubtitle: document.getElementById('challenge-subtitle'),
+      bestBadge: document.getElementById('best-badge'),
+      scoreCurrent: document.getElementById('score-current'),
+      scoreTarget: document.getElementById('score-target'),
+      timerDisplay: document.getElementById('timer-display'),
+      progressBar: document.getElementById('progress-bar'),
+      playerSettings: document.getElementById('player-settings'),
+      eraSettings: document.getElementById('seriea-settings'),
+      eraLvlBtns: document.querySelectorAll('.era-lvl-btn'),
+      decadesSelect: document.getElementById('decades-select'),
+      targetSelect: document.getElementById('target-select'),
+      entitySelect: document.getElementById('entity-select'),
+      randomBtn: document.getElementById('random-btn'),
+      instantToggle: document.getElementById('instant-toggle'),
+      hintBtn: document.getElementById('hint-btn'),
+      giveupBtn: document.getElementById('giveup-btn'),
+      resetBtn: document.getElementById('reset-btn'),
+      guessForm: document.getElementById('guess-form'),
+      guessInput: document.getElementById('guess-input'),
+      submitBtn: document.getElementById('submit-btn'),
+      feedbackText: document.getElementById('feedback-text'),
+      poolInfo: document.getElementById('pool-info'),
+      resultBanner: document.getElementById('result-banner'),
+      resultIcon: document.getElementById('result-icon'),
+      resultTitle: document.getElementById('result-title'),
+      resultDesc: document.getElementById('result-desc'),
+      playAgainBtn: document.getElementById('play-again-btn'),
+      nextRandomBtn: document.getElementById('next-random-btn'),
+      quizBoard: document.getElementById('quiz-board')
+    };
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      if (state.timerStarted) return;
+      state.timerStarted = true;
+      clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        state.elapsedSec++;
+        el.timerDisplay.textContent = formatTime(state.elapsedSec);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(state.timerId);
+      state.timerId = null;
+      state.timerStarted = false;
+    }
+
+    function getEligiblePlayers() {
+      const minEndYear = CURRENT_YEAR - state.decades * 10;
+      const source = state.mode === 'country' ? COUNTRIES[state.countryKey].players : CLUBS[state.clubKey].players;
+      return {
+        eligible: source.filter(p => p.end >= minEndYear),
+        all: source,
+        minEndYear
+      };
+    }
+
+    function getSerieAClubs() {
+      const key = 'l' + state.serieALevel;
+      return SERIE_A_CLUBS.filter(c => c[key]);
+    }
+
+    function getTop5Leagues() {
+      const key = 'l' + state.top5Level;
+      return TOP5_LEAGUES.map(l => ({
+        ...l,
+        clubs: l.clubs.filter(c => c[key])
+      }));
+    }
+
+    function getTargetTotal() {
+      if (state.mode === 'seriea') return getSerieAClubs().length;
+      if (state.mode === 'top5') return getTop5Leagues().reduce((sum, l) => sum + l.clubs.length, 0);
+      const { eligible } = getEligiblePlayers();
+      return Math.min(state.targetCount, eligible.length);
+    }
+
+    function setFeedback(msg, tone = 'neutral') {
+      const colors = {
+        neutral: 'text-slate-400',
+        success: 'text-emerald-400 font-semibold',
+        typo: 'text-amber-300 font-semibold',
+        warn: 'text-amber-400 font-medium',
+        error: 'text-rose-400 font-medium'
+      };
+      el.feedbackText.className = `text-xs ${colors[tone] || colors.neutral}`;
+      el.feedbackText.textContent = msg;
+    }
+
+    function shakeInput() {
+      el.guessInput.classList.remove('animate-shake');
+      void el.guessInput.offsetWidth;
+      el.guessInput.classList.add('animate-shake');
+    }
+
+    // =========================================================================
+    // 6. RENDERING
+    // =========================================================================
+    function populateEntitySelect() {
+      el.entitySelect.innerHTML = '';
+      if (state.mode === 'country') {
+        Object.entries(COUNTRIES).forEach(([k, v]) => {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = `${v.flag} ${v.name}`;
+          opt.className = 'bg-slate-900';
+          if (k === state.countryKey) opt.selected = true;
+          el.entitySelect.appendChild(opt);
+        });
+      } else if (state.mode === 'club') {
+        Object.entries(CLUBS).forEach(([k, v]) => {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = `${v.badge} ${v.name}`;
+          opt.className = 'bg-slate-900';
+          if (k === state.clubKey) opt.selected = true;
+          el.entitySelect.appendChild(opt);
+        });
+      }
+    }
+
+    function renderHeaderAndMeta() {
+      el.modeTabs.forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = active
+          ? 'mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-emerald-400 text-[#022c22] shadow-md shadow-emerald-500/20'
+          : 'mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white hover:bg-white/5';
+      });
+
+      const isPlayerMode = state.mode === 'country' || state.mode === 'club';
+      const isEraMode = state.mode === 'seriea' || state.mode === 'top5';
+      el.playerSettings.classList.toggle('hidden', !isPlayerMode);
+      el.eraSettings.classList.toggle('hidden', !isEraMode);
+
+      if (isEraMode) {
+        const activeLvl = state.mode === 'seriea' ? state.serieALevel : state.top5Level;
+        el.eraLvlBtns.forEach(btn => {
+          const active = Number(btn.dataset.level) === activeLvl;
+          btn.className = active
+            ? 'era-lvl-btn px-4 py-1.5 rounded-full text-xs font-bold transition-all bg-emerald-400 text-[#022c22] shadow-sm'
+            : 'era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-white/5';
+        });
+      }
+
+      const target = getTargetTotal();
+      el.scoreCurrent.textContent = state.guessed.length;
+      el.scoreTarget.textContent = target;
+      const pct = target > 0 ? Math.min(100, Math.round((state.guessed.length / target) * 100)) : 0;
+      el.progressBar.style.width = `${pct}%`;
+
+      if (state.mode === 'country') {
+        const c = COUNTRIES[state.countryKey];
+        const { eligible, minEndYear } = getEligiblePlayers();
+        el.challengeBadge.textContent = c.flag;
+        el.challengeKicker.textContent = 'Scenario 1 · National Team';
+        el.challengeTitle.textContent = `Name ${target} Players from ${c.name}`;
+        el.challengeSubtitle.textContent = `Active ${minEndYear}–${CURRENT_YEAR} (${state.decades} decade${state.decades > 1 ? 's' : ''} back) · Typo-tolerant matching active`;
+        el.poolInfo.textContent = `${eligible.length} eligible players in pool`;
+        el.guessInput.placeholder = `Type a ${c.name} player name...`;
+      } else if (state.mode === 'club') {
+        const cl = CLUBS[state.clubKey];
+        const { eligible, minEndYear } = getEligiblePlayers();
+        el.challengeBadge.textContent = cl.badge;
+        el.challengeKicker.textContent = `Scenario 2 · ${cl.league} Club`;
+        el.challengeTitle.textContent = `Name ${target} Players for ${cl.name}`;
+        el.challengeSubtitle.textContent = `Played for ${cl.name} in ${minEndYear}–${CURRENT_YEAR} (${state.decades} decade${state.decades > 1 ? 's' : ''} back)`;
+        el.poolInfo.textContent = `${eligible.length} eligible players in pool`;
+        el.guessInput.placeholder = `Type a ${cl.name} player name...`;
+      } else if (state.mode === 'seriea') {
+        const levelMeta = {
+          1: { range: '2020–2026', desc: 'Name all 29 clubs that played in Serie A from 2020–21 through 2026–27.' },
+          2: { range: '2010–2026', desc: 'Name all 41 clubs that played in Serie A from 2010–11 through 2026–27.' },
+          3: { range: '2000–2026', desc: 'Name all 50 clubs that played in Serie A from 2000–01 through 2026–27.' }
+        }[state.serieALevel];
+        el.challengeBadge.textContent = '🇮🇹';
+        el.challengeKicker.textContent = `Serie A · Level ${state.serieALevel} (${levelMeta.range})`;
+        el.challengeTitle.textContent = `All ${target} Serie A Teams (${levelMeta.range})`;
+        el.challengeSubtitle.textContent = levelMeta.desc;
+        el.poolInfo.textContent = `${target - state.guessed.length} remaining`;
+        el.guessInput.placeholder = 'Type a Serie A club name...';
+      } else if (state.mode === 'top5') {
+        const levelMeta = {
+          1: { range: '2020–2026', span: '2020–21 through 2026–27' },
+          2: { range: '2010–2026', span: '2010–11 through 2026–27' },
+          3: { range: '2000–2026', span: '2000–01 through 2026–27' }
+        }[state.top5Level];
+        const countsSummary = getTop5Leagues().map(l => `${l.name} (${l.clubs.length})`).join(', ');
+        el.challengeBadge.textContent = '🌍';
+        el.challengeKicker.textContent = `Top 5 Leagues · Level ${state.top5Level} (${levelMeta.range})`;
+        el.challengeTitle.textContent = `All ${target} Top 5 League Clubs (${levelMeta.range})`;
+        el.challengeSubtitle.textContent = `${countsSummary} · ${levelMeta.span}.`;
+        el.poolInfo.textContent = `${target - state.guessed.length} clubs remaining`;
+        el.guessInput.placeholder = 'Type any club from England, Spain, Italy, Germany, or France...';
+      }
+
+      const bestKey = state.mode === 'country' ? `c_${state.countryKey}_${state.decades}d_${target}`
+        : state.mode === 'club' ? `cl_${state.clubKey}_${state.decades}d_${target}`
+        : state.mode === 'seriea' ? `seriea_l${state.serieALevel}`
+        : `top5_l${state.top5Level}`;
+      if (state.bests[bestKey]) {
+        el.bestBadge.textContent = `Best: ${state.bests[bestKey]}`;
+        el.bestBadge.classList.remove('hidden');
+      } else {
+        el.bestBadge.classList.add('hidden');
+      }
+
+      el.nextRandomBtn.classList.toggle('hidden', !isPlayerMode);
+      el.guessInput.disabled = state.finished;
+      el.submitBtn.disabled = state.finished;
+      el.hintBtn.disabled = state.finished;
+      el.giveupBtn.disabled = state.finished;
+    }
+
+    function renderBoard() {
+      el.quizBoard.innerHTML = '';
+
+      if (state.mode === 'country' || state.mode === 'club') {
+        const target = getTargetTotal();
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+
+        for (let i = 0; i < target; i++) {
+          const item = state.guessed[i];
+          const card = document.createElement('div');
+          if (item) {
+            card.className = 'animate-pop rounded-2xl bg-[#1b232b] border border-emerald-400/35 p-4 sm:p-5 flex items-center justify-between gap-3 shadow-md';
+            card.innerHTML = `
+              <div class="min-w-0">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-xs font-bold text-emerald-300 tabular-nums">#${i + 1}</span>
+                  <span class="text-sm sm:text-base font-bold text-white truncate">${item.name}</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-1.5 flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full bg-white/5 text-slate-200 font-semibold">${item.pos}</span>
+                  <span>${item.start}–${item.end}</span>
+                  ${item.typoMatch ? '<span class="text-amber-300 font-medium">· typo ok</span>' : ''}
+                </div>
+              </div>
+              <i data-lucide="check-circle-2" class="h-5 w-5 text-emerald-400 shrink-0"></i>
+            `;
+          } else {
+            card.className = 'rounded-2xl bg-[#151c23]/70 border border-dashed border-white/10 p-4 sm:p-5 flex items-center justify-between text-slate-500';
+            card.innerHTML = `
+              <div class="flex items-center gap-2.5">
+                <span class="text-xs font-bold tabular-nums">#${i + 1}</span>
+                <span class="text-xs font-medium">Waiting for guess...</span>
+              </div>
+              <span class="h-2.5 w-2.5 rounded-full bg-white/10"></span>
+            `;
+          }
+          grid.appendChild(card);
+        }
+        el.quizBoard.appendChild(grid);
+
+        if (state.revealedMissed) {
+          const { eligible } = getEligiblePlayers();
+          const guessedSet = new Set(state.guessed.map(g => g.name));
+          const missed = eligible.filter(p => !guessedSet.has(p.name));
+          if (missed.length > 0) {
+            const missedBox = document.createElement('div');
+            missedBox.className = 'rounded-2xl bg-slate-900/70 border border-slate-800 p-4';
+            missedBox.innerHTML = `
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Other Eligible Players (${missed.length})</h4>
+              <div class="flex flex-wrap gap-2">
+                ${missed.map(p => `
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300">
+                    <strong class="text-white">${p.name}</strong> <span class="text-slate-500">(${p.pos}, ${p.start}–${p.end})</span>
+                  </span>
+                `).join('')}
+              </div>
+            `;
+            el.quizBoard.appendChild(missedBox);
+          }
+        }
+      } else if (state.mode === 'seriea') {
+        const guessedMap = new Map(state.guessed.map(g => [g.name, g]));
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5';
+
+        getSerieAClubs().forEach((team, idx) => {
+          const hit = guessedMap.get(team.name);
+          const card = document.createElement('div');
+          if (hit) {
+            card.className = 'animate-pop rounded-2xl bg-[#1b232b] border border-emerald-400/40 p-4 flex flex-col justify-between shadow-sm';
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-white truncate">${team.name}</span>
+                <i data-lucide="check" class="h-4 w-4 text-emerald-400 shrink-0"></i>
+              </div>
+              <span class="text-xs text-slate-400 mt-1.5">${team.years}</span>
+            `;
+          } else if (state.revealedMissed) {
+            card.className = 'rounded-2xl bg-rose-950/30 border border-rose-500/30 p-4 flex flex-col justify-between';
+            card.innerHTML = `
+              <span class="text-sm font-bold text-rose-200 truncate">${team.name}</span>
+              <span class="text-xs text-rose-300/75 mt-1.5">${team.years}</span>
+            `;
+          } else {
+            card.className = 'rounded-2xl bg-[#151c23]/75 border border-white/10 p-4 flex items-center justify-between';
+            card.innerHTML = `
+              <span class="text-xs font-semibold text-slate-500 tabular-nums">Club #${idx + 1}</span>
+              <span class="text-xs text-slate-600 font-mono">???</span>
+            `;
+          }
+          grid.appendChild(card);
+        });
+        el.quizBoard.appendChild(grid);
+      } else if (state.mode === 'top5') {
+        const guessedMap = new Map(state.guessed.map(g => [g.name, g]));
+        const cols = document.createElement('div');
+        cols.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5';
+
+        getTop5Leagues().forEach(league => {
+          const hitCount = league.clubs.filter(c => guessedMap.has(c.name)).length;
+          const col = document.createElement('div');
+          col.className = 'md-card rounded-3xl p-5 flex flex-col';
+          col.innerHTML = `
+            <div class="flex items-center justify-between pb-3.5 mb-3.5 border-b border-white/10">
+              <div>
+                <div class="text-sm font-bold text-white">${league.name}</div>
+                <div class="text-xs text-slate-400 mt-0.5">${league.country}</div>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold tabular-nums ${hitCount === league.clubs.length ? 'bg-emerald-400/20 text-emerald-300' : 'bg-white/5 text-slate-200'}">
+                ${hitCount}/${league.clubs.length}
+              </span>
+            </div>
+            <div class="space-y-2 flex-1">
+              ${league.clubs.map((c, idx) => {
+                const hit = guessedMap.get(c.name);
+                if (hit) {
+                  return `<div class="animate-pop px-3.5 py-2 rounded-xl bg-emerald-400/15 border border-emerald-400/35 text-xs sm:text-sm font-semibold text-emerald-100 flex items-center justify-between gap-2">
+                    <span class="truncate">${c.name}</span>
+                    <i data-lucide="check" class="h-3.5 w-3.5 text-emerald-300 shrink-0"></i>
+                  </div>`;
+                } else if (state.revealedMissed) {
+                  return `<div class="px-3.5 py-2 rounded-xl bg-rose-950/30 border border-rose-500/25 text-xs sm:text-sm font-medium text-rose-200 truncate">${c.name}</div>`;
+                } else {
+                  return `<div class="px-3.5 py-2 rounded-xl bg-[#0e1318]/60 border border-white/5 text-xs text-slate-500 tabular-nums">#${idx + 1} · ———</div>`;
+                }
+              }).join('')}
+            </div>
+          `;
+          cols.appendChild(col);
+        });
+        el.quizBoard.appendChild(cols);
+      }
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7. GUESS HANDLING & GAME LOGIC
+    // =========================================================================
+    function handleGuess(rawInput, isAuto = false) {
+      if (state.finished) return;
+      const norm = normalizeText(rawInput);
+      if (!norm || norm.length < 2) return;
+
+      startTimer();
+      const alreadySet = new Set(state.guessed.map(g => g.name));
+
+      if (state.mode === 'country' || state.mode === 'club') {
+        const { eligible, all, minEndYear } = getEligiblePlayers();
+        let bestCandidate = null;
+
+        for (const p of eligible) {
+          const res = matchCandidate(norm, [p.name, ...p.aliases]);
+          if (res && (!bestCandidate || res.distance < bestCandidate.res.distance)) {
+            bestCandidate = { item: p, res };
+            if (res.exact) break;
+          }
+        }
+
+        if (isAuto && (!bestCandidate || !bestCandidate.res.exact)) return;
+
+        if (bestCandidate) {
+          const { item, res } = bestCandidate;
+          if (alreadySet.has(item.name)) {
+            if (!isAuto) {
+              setFeedback(`Already guessed ${item.name}!`, 'warn');
+              shakeInput();
+            }
+            return;
+          }
+          state.guessed.push({ ...item, typoMatch: !res.exact });
+          state.streak++;
+          el.streakDisplay.textContent = state.streak;
+          el.guessInput.value = '';
+
+          if (res.exact) {
+            SoundFX.correct();
+            setFeedback(`Nice! ${item.name} (${item.start}–${item.end})`, 'success');
+          } else {
+            SoundFX.typo();
+            setFeedback(`Accepted typo → ${item.name}`, 'typo');
+          }
+
+          checkCompletion();
+          renderHeaderAndMeta();
+          renderBoard();
+          return;
+        }
+
+        if (!isAuto) {
+          let outOfEra = null;
+          for (const p of all) {
+            if (p.end < minEndYear) {
+              const res = matchCandidate(norm, [p.name, ...p.aliases]);
+              if (res) { outOfEra = p; break; }
+            }
+          }
+          state.streak = 0;
+          el.streakDisplay.textContent = 0;
+          SoundFX.miss();
+          shakeInput();
+          if (outOfEra) {
+            setFeedback(`${outOfEra.name} played ${outOfEra.start}–${outOfEra.end} (outside your ${minEndYear}–${CURRENT_YEAR} window).`, 'warn');
+          } else {
+            setFeedback(`No match for "${rawInput.trim()}". Try another player!`, 'error');
+          }
+        }
+      } else if (state.mode === 'seriea') {
+        let bestCandidate = null;
+        for (const team of getSerieAClubs()) {
+          const res = matchCandidate(norm, [team.name, ...team.aliases]);
+          if (res && (!bestCandidate || res.distance < bestCandidate.res.distance)) {
+            bestCandidate = { item: team, res };
+            if (res.exact) break;
+          }
+        }
+        if (isAuto && (!bestCandidate || !bestCandidate.res.exact)) return;
+
+        if (bestCandidate) {
+          const { item, res } = bestCandidate;
+          if (alreadySet.has(item.name)) {
+            if (!isAuto) { setFeedback(`${item.name} is already unlocked!`, 'warn'); shakeInput(); }
+            return;
+          }
+          state.guessed.push({ ...item, typoMatch: !res.exact });
+          state.streak++;
+          el.streakDisplay.textContent = state.streak;
+          el.guessInput.value = '';
+          res.exact ? SoundFX.correct() : SoundFX.typo();
+          setFeedback(res.exact ? `Unlocked ${item.name}!` : `Accepted typo → ${item.name}`, res.exact ? 'success' : 'typo');
+          checkCompletion();
+          renderHeaderAndMeta();
+          renderBoard();
+        } else if (!isAuto) {
+          state.streak = 0;
+          el.streakDisplay.textContent = 0;
+          SoundFX.miss();
+          shakeInput();
+          const yr = state.serieALevel === 1 ? '2020–2026' : state.serieALevel === 2 ? '2010–2026' : '2000–2026'; setFeedback(`"${rawInput.trim()}" didn't play in Serie A in ${yr}.`, 'error');
+        }
+      } else if (state.mode === 'top5') {
+        let bestCandidate = null;
+        for (const league of getTop5Leagues()) {
+          for (const club of league.clubs) {
+            const res = matchCandidate(norm, [club.name, ...club.aliases]);
+            if (res && (!bestCandidate || res.distance < bestCandidate.res.distance)) {
+              bestCandidate = { item: club, league: league.name, res };
+              if (res.exact) break;
+            }
+          }
+          if (bestCandidate && bestCandidate.res.exact) break;
+        }
+        if (isAuto && (!bestCandidate || !bestCandidate.res.exact)) return;
+
+        if (bestCandidate) {
+          const { item, league, res } = bestCandidate;
+          if (alreadySet.has(item.name)) {
+            if (!isAuto) { setFeedback(`${item.name} is already on the board!`, 'warn'); shakeInput(); }
+            return;
+          }
+          state.guessed.push({ ...item, league, typoMatch: !res.exact });
+          state.streak++;
+          el.streakDisplay.textContent = state.streak;
+          el.guessInput.value = '';
+          res.exact ? SoundFX.correct() : SoundFX.typo();
+          setFeedback(res.exact ? `${item.name} (${league})` : `Accepted typo → ${item.name} (${league})`, res.exact ? 'success' : 'typo');
+          checkCompletion();
+          renderHeaderAndMeta();
+          renderBoard();
+        } else if (!isAuto) {
+          state.streak = 0;
+          el.streakDisplay.textContent = 0;
+          SoundFX.miss();
+          shakeInput();
+          const yr = state.top5Level === 1 ? '2020–2026' : state.top5Level === 2 ? '2010–2026' : '2000–2026';
+          setFeedback(`"${rawInput.trim()}" didn't play in Europe's Top 5 leagues in ${yr}.`, 'error');
+        }
+      }
+    }
+
+    function checkCompletion() {
+      const target = getTargetTotal();
+      if (state.guessed.length >= target && target > 0) {
+        state.finished = true;
+        stopTimer();
+        SoundFX.win();
+
+        const timeStr = formatTime(state.elapsedSec);
+        const bestKey = state.mode === 'country' ? `c_${state.countryKey}_${state.decades}d_${target}`
+          : state.mode === 'club' ? `cl_${state.clubKey}_${state.decades}d_${target}`
+          : state.mode === 'seriea' ? `seriea_l${state.serieALevel}`
+          : `top5_l${state.top5Level}`;
+        saveBest(bestKey, `${target}/${target} (${timeStr})`);
+
+        el.resultIcon.textContent = '🏆';
+        el.resultTitle.textContent = 'Clean Sheet! Quiz Complete!';
+        el.resultDesc.textContent = `You nailed all ${target} in ${timeStr}.`;
+        el.resultBanner.classList.remove('hidden');
+
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        }
+      }
+    }
+
+    function giveHint() {
+      if (state.finished) return;
+      const alreadySet = new Set(state.guessed.map(g => g.name));
+      if (state.mode === 'country' || state.mode === 'club') {
+        const { eligible } = getEligiblePlayers();
+        const pool = eligible.filter(p => !alreadySet.has(p.name));
+        if (pool.length === 0) return;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const initials = pick.name.split(' ').map(w => w[0] + '·'.repeat(Math.max(1, w.length - 1))).join(' ');
+        setFeedback(`Hint: ${pick.pos}, active ${pick.start}–${pick.end} — "${initials}"`, 'warn');
+      } else if (state.mode === 'seriea') {
+        const pool = getSerieAClubs().filter(t => !alreadySet.has(t.name));
+        if (pool.length === 0) return;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        setFeedback(`Hint: Played ${pick.years} — starts with "${pick.name.slice(0, 2)}..."`, 'warn');
+      } else if (state.mode === 'top5') {
+        const pool = [];
+        getTop5Leagues().forEach(l => l.clubs.forEach(c => { if (!alreadySet.has(c.name)) pool.push({ c, l: l.name }); }));
+        if (pool.length === 0) return;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        setFeedback(`Hint: ${pick.l} club — starts with "${pick.c.name.slice(0, 2)}..."`, 'warn');
+      }
+    }
+
+    function giveUp() {
+      if (state.finished) return;
+      state.finished = true;
+      state.revealedMissed = true;
+      stopTimer();
+      const target = getTargetTotal();
+      if (state.mode === 'seriea') {
+        saveBest(`seriea_l${state.serieALevel}`, `${state.guessed.length}/${target}`);
+      } else if (state.mode === 'top5') {
+        saveBest(`top5_l${state.top5Level}`, `${state.guessed.length}/${target}`);
+      }
+      el.resultIcon.textContent = '📋';
+      el.resultTitle.textContent = 'Full Time — Answers Revealed';
+      el.resultDesc.textContent = `You scored ${state.guessed.length} out of ${target} in ${formatTime(state.elapsedSec)}.`;
+      el.resultBanner.classList.remove('hidden');
+      setFeedback('All remaining answers revealed below.', 'neutral');
+      renderHeaderAndMeta();
+      renderBoard();
+    }
+
+    function resetQuiz(randomizeEntity = false) {
+      stopTimer();
+      state.guessed = [];
+      state.revealedMissed = false;
+      state.finished = false;
+      state.elapsedSec = 0;
+      el.timerDisplay.textContent = '00:00';
+      el.guessInput.value = '';
+      el.resultBanner.classList.add('hidden');
+
+      if (randomizeEntity) {
+        if (state.mode === 'country') {
+          const keys = Object.keys(COUNTRIES).filter(k => k !== state.countryKey);
+          state.countryKey = keys[Math.floor(Math.random() * keys.length)];
+        } else if (state.mode === 'club') {
+          const keys = Object.keys(CLUBS).filter(k => k !== state.clubKey);
+          state.clubKey = keys[Math.floor(Math.random() * keys.length)];
+        }
+        populateEntitySelect();
+      }
+
+      setFeedback('Type a name and press Enter. Accents and minor typos are automatically handled.', 'neutral');
+      renderHeaderAndMeta();
+      renderBoard();
+      el.guessInput.focus();
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS
+    // =========================================================================
+    el.modeTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        populateEntitySelect();
+        resetQuiz(false);
+      });
+    });
+
+    el.decadesSelect.addEventListener('change', (e) => {
+      state.decades = Number(e.target.value);
+      resetQuiz(false);
+    });
+
+    el.targetSelect.addEventListener('change', (e) => {
+      state.targetCount = Number(e.target.value);
+      resetQuiz(false);
+    });
+
+    el.entitySelect.addEventListener('change', (e) => {
+      if (state.mode === 'country') state.countryKey = e.target.value;
+      if (state.mode === 'club') state.clubKey = e.target.value;
+      resetQuiz(false);
+    });
+
+    el.eraLvlBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lvl = Number(btn.dataset.level);
+        if (state.mode === 'seriea') state.serieALevel = lvl;
+        else if (state.mode === 'top5') state.top5Level = lvl;
+        resetQuiz(false);
+      });
+    });
+
+    el.randomBtn.addEventListener('click', () => resetQuiz(true));
+    el.hintBtn.addEventListener('click', giveHint);
+    el.giveupBtn.addEventListener('click', giveUp);
+    el.resetBtn.addEventListener('click', () => resetQuiz(false));
+    el.playAgainBtn.addEventListener('click', () => resetQuiz(false));
+    el.nextRandomBtn.addEventListener('click', () => resetQuiz(true));
+
+    el.muteBtn.addEventListener('click', () => {
+      const m = SoundFX.toggleMute();
+      el.muteIcon.setAttribute('data-lucide', m ? 'volume-x' : 'volume-2');
+      if (window.lucide) window.lucide.createIcons();
+    });
+
+    el.guessForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleGuess(el.guessInput.value, false);
+    });
+
+    el.guessInput.addEventListener('input', (e) => {
+      if (el.instantToggle.checked) {
+        handleGuess(e.target.value, true);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const countryKeys = Object.keys(COUNTRIES);
+      state.countryKey = countryKeys[Math.floor(Math.random() * countryKeys.length)];
+      populateEntitySelect();
+      renderHeaderAndMeta();
+      renderBoard();
+      if (window.lucide) window.lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
