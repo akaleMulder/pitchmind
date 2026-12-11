@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PitchMind — Soccer Quiz Arena</title>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-TR6W978T');</script>
+  <!-- End Google Tag Manager -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -28,6 +35,9 @@
       --md-slot-missed-border: rgba(244, 63, 94, 0.35);
       --md-slot-missed-text: #fecdd3;
       --md-result-bg: linear-gradient(135deg, rgba(6, 78, 59, 0.72), #1b232b);
+      --md-scrollbar-track: #0f172a;
+      --md-scrollbar-thumb: #334155;
+      --md-scrollbar-thumb-hover: #475569;
       --flag-primary: #009246;
       --flag-secondary: #ffffff;
       --flag-tertiary: #ce2b37;
@@ -57,6 +67,9 @@
       --md-slot-missed-border: rgba(225, 29, 72, 0.30);
       --md-slot-missed-text: #9f1239;
       --md-result-bg: linear-gradient(135deg, #ecfdf5, #ffffff);
+      --md-scrollbar-track: #e2e8f0;
+      --md-scrollbar-thumb: #94a3b8;
+      --md-scrollbar-thumb-hover: #64748b;
     }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -147,53 +160,39 @@
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    ::-webkit-scrollbar-track { background: var(--md-scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--md-scrollbar-thumb); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--md-scrollbar-thumb-hover); }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
   </style>
 </head>
 <body class="min-h-screen pitch-bg antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TR6W978T"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
 
   <!-- Top App Bar (Material Design 3) -->
   <header class="sticky top-0 z-30 md-header backdrop-blur-lg">
     <div id="flag-ribbon" class="h-1 w-full transition-all duration-300"></div>
-    <div class="mx-auto max-w-7xl px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl md-flag-badge shadow-sm" style="color: var(--flag-accent)">
+    <div class="mx-auto max-w-7xl px-4 sm:px-8 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-2xl md-flag-badge shadow-sm" style="color: var(--flag-accent)">
           <i data-lucide="trophy" class="h-5 w-5"></i>
         </div>
         <div>
-          <h1 class="text-lg font-bold tracking-tight md-text leading-none">PitchMind</h1>
-          <p class="text-xs font-medium md-text-muted mt-1">Soccer Trivia Arena · 2026 Edition</p>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight md-text leading-none">PitchMind</h1>
+          <p class="text-[11px] sm:text-xs font-medium md-text-muted mt-1">Soccer Trivia Arena · 2026 Edition</p>
         </div>
       </div>
 
-      <!-- Mode Segmented Pill Bar -->
-      <nav id="mode-tabs" class="flex flex-wrap items-center gap-1.5 rounded-full md-track p-1.5" role="tablist">
-        <button data-mode="country" class="mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
-          <i data-lucide="flag" class="h-4 w-4"></i>
-          <span>Country Players</span>
-        </button>
-        <button data-mode="club" class="mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
-          <i data-lucide="shield" class="h-4 w-4"></i>
-          <span>Club Players</span>
-        </button>
-        <button data-mode="seriea" class="mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
-          <i data-lucide="award" class="h-4 w-4"></i>
-          <span>Serie A</span>
-        </button>
-        <button data-mode="top5" class="mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
-          <i data-lucide="globe" class="h-4 w-4"></i>
-          <span>Top 5 Leagues</span>
-        </button>
-      </nav>
-
-      <!-- Right Status Chips -->
-      <div class="flex items-center gap-2.5">
-        <div class="hidden sm:flex items-center gap-2 rounded-full md-tonal-well px-4 py-2 text-xs">
-          <i data-lucide="flame" class="h-4 w-4 text-amber-500"></i>
-          <span class="md-text-muted font-medium">Streak</span>
-          <span id="streak-display" class="font-bold text-amber-500 tabular-nums text-sm">0</span>
+      <!-- Right Status Chips (ordered cleanly on mobile) -->
+      <div class="flex items-center gap-2 sm:order-3">
+        <div class="flex items-center gap-1.5 rounded-full md-tonal-well px-3 sm:px-4 py-1.5 sm:py-2 text-xs">
+          <i data-lucide="flame" class="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-500"></i>
+          <span class="hidden sm:inline md-text-muted font-medium">Streak</span>
+          <span id="streak-display" class="font-bold text-amber-500 tabular-nums text-xs sm:text-sm">0</span>
         </div>
         <button id="theme-btn" title="Toggle Light / Dark Theme" class="p-2.5 rounded-full md-btn-tonal">
           <i id="theme-icon" data-lucide="sun" class="h-4 w-4"></i>
@@ -202,13 +201,33 @@
           <i id="mute-icon" data-lucide="volume-2" class="h-4 w-4"></i>
         </button>
       </div>
+
+      <!-- Mode Segmented Pill Bar -->
+      <nav id="mode-tabs" class="w-full sm:w-auto sm:order-2 grid grid-cols-2 sm:flex items-center gap-1.5 rounded-2xl sm:rounded-full md-track p-1.5" role="tablist" aria-label="Quiz modes">
+        <button data-mode="country" role="tab" aria-selected="false" class="mode-tab px-3 sm:px-4 py-2 rounded-xl sm:rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 sm:gap-2">
+          <i data-lucide="flag" class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0"></i>
+          <span class="truncate">Country Players</span>
+        </button>
+        <button data-mode="club" role="tab" aria-selected="false" class="mode-tab px-3 sm:px-4 py-2 rounded-xl sm:rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 sm:gap-2">
+          <i data-lucide="shield" class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0"></i>
+          <span class="truncate">Club Players</span>
+        </button>
+        <button data-mode="seriea" role="tab" aria-selected="true" class="mode-tab px-3 sm:px-4 py-2 rounded-xl sm:rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 sm:gap-2">
+          <i data-lucide="award" class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0"></i>
+          <span class="truncate">Serie A</span>
+        </button>
+        <button data-mode="top5" role="tab" aria-selected="false" class="mode-tab px-3 sm:px-4 py-2 rounded-xl sm:rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 sm:gap-2">
+          <i data-lucide="globe" class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0"></i>
+          <span class="truncate">Top 5</span>
+        </button>
+      </nav>
     </div>
   </header>
 
-  <main class="mx-auto max-w-7xl px-5 sm:px-8 py-8 sm:py-10 space-y-8">
+  <main class="mx-auto max-w-7xl px-3.5 sm:px-8 py-5 sm:py-10 space-y-5 sm:space-y-8">
 
     <!-- Active Quiz Hero / Controls Card (M3 Elevated Surface) -->
-    <section class="md-card rounded-[28px] p-6 sm:p-8">
+    <section class="md-card rounded-[24px] sm:rounded-[28px] p-4 sm:p-8">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div class="flex items-start gap-4 sm:gap-5">
           <div id="challenge-badge" class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl md-flag-badge text-3xl shadow-inner">
@@ -224,8 +243,8 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex items-center gap-5 rounded-2xl md-tonal-well px-6 py-3.5">
+        <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+          <div class="flex items-center justify-around sm:justify-start gap-5 rounded-2xl md-tonal-well px-5 sm:px-6 py-3 sm:py-3.5 w-full sm:w-auto">
             <div>
               <div class="text-[11px] font-semibold uppercase tracking-wider md-text-muted">Progress</div>
               <div class="text-xl font-extrabold md-text tabular-nums mt-0.5">
@@ -251,7 +270,7 @@
       <!-- Config & Action Toolbar -->
       <div class="mt-6 pt-6 border-t md-divider flex flex-wrap items-center justify-between gap-4">
         <div id="player-settings" class="flex flex-wrap items-center gap-3 w-full">
-          <div id="country-tabs" class="hidden w-full flex flex-wrap items-center gap-1.5 pb-1"></div>
+          <div id="country-tabs" class="hidden w-full flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Countries"></div>
 
           <div class="hidden">
             <label for="decades-select">Decades back:</label>
@@ -291,24 +310,18 @@
           </button>
         </div>
 
-        <div id="seriea-settings" class="hidden flex flex-wrap items-center gap-3">
-          <div id="top5-country-wrap" class="hidden flex items-center gap-2 md-tonal-well rounded-full px-4 py-2">
-            <label for="top5-country-select" class="text-xs font-medium md-text-muted">Country:</label>
-            <select id="top5-country-select" class="md-select bg-transparent text-xs font-bold md-text focus:outline-none cursor-pointer max-w-[200px]">
-              <option value="all">🌍 All 5 Countries</option>
-              <option value="epl">🏴󠁧󠁢󠁥󠁮󠁧󠁿 England (Premier League)</option>
-              <option value="laliga">🇪🇸 Spain (La Liga)</option>
-              <option value="seriea">🇮🇹 Italy (Serie A)</option>
-              <option value="bundesliga">🇩🇪 Germany (Bundesliga)</option>
-              <option value="ligue1">🇫🇷 France (Ligue 1)</option>
+        <div id="seriea-settings" class="hidden flex flex-wrap items-center gap-3 w-full">
+          <div id="top5-country-wrap" class="hidden w-full flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" role="group" aria-label="Top 5 countries">
+            <select id="top5-country-select" class="hidden" aria-hidden="true">
+              <option value="all">All</option>
             </select>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-semibold md-text-muted mr-1">Level:</span>
             <div class="flex flex-wrap items-center gap-1 rounded-full md-track p-1">
-              <button data-level="1" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 1 · 2020–2026</button>
-              <button data-level="2" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 2 · 2010–2026</button>
-              <button data-level="3" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 3 · 2000–2026</button>
+              <button type="button" data-level="1" class="era-lvl-btn px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 1 · 2020–2026</button>
+              <button type="button" data-level="2" class="era-lvl-btn px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 2 · 2010–2026</button>
+              <button type="button" data-level="3" class="era-lvl-btn px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 3 · 2000–2026</button>
             </div>
           </div>
         </div>
@@ -343,13 +356,13 @@
             <i data-lucide="lightbulb" class="h-3.5 w-3.5 text-amber-500"></i>
             <span>Hint</span>
           </button>
-          <button id="giveup-btn" class="px-4 py-2 rounded-full md-btn-tonal hover:border-rose-500/40 text-xs font-semibold flex items-center gap-2">
+          <button type="button" id="giveup-btn" class="px-4 py-2 rounded-full md-btn-tonal hover:border-rose-500/40 text-xs font-semibold flex items-center gap-2">
             <i data-lucide="eye" class="h-3.5 w-3.5 text-rose-500"></i>
-            <span>Give Up</span>
+            <span id="giveup-label">Give Up</span>
           </button>
-          <button id="reset-btn" class="px-4 py-2 rounded-full md-btn-tonal text-xs font-semibold flex items-center gap-2">
+          <button type="button" id="reset-btn" class="px-4 py-2 rounded-full md-btn-tonal text-xs font-semibold flex items-center gap-2">
             <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
-            <span>Reset</span>
+            <span id="reset-label">Reset</span>
           </button>
         </div>
       </div>
@@ -386,7 +399,7 @@
               id="guess-input"
               type="text"
               placeholder="Type a club or player name..."
-              class="w-full rounded-full md-input pl-12 pr-5 py-3.5 text-sm sm:text-base placeholder-slate-400 outline-none transition-all shadow-inner"
+              class="w-full rounded-full md-input pl-12 pr-5 py-3.5 text-base placeholder-slate-400 outline-none transition-all shadow-inner"
             />
           </div>
           <button
@@ -401,7 +414,7 @@
       </form>
 
       <!-- Feedback Banner -->
-      <div id="feedback-bar" class="mt-3.5 min-h-[24px] flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+      <div id="feedback-bar" aria-live="polite" class="mt-3.5 min-h-[24px] flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
         <span id="feedback-text" class="md-text-muted">Type a name and press Enter. Accents and minor typos are automatically handled.</span>
         <span id="pool-info" class="md-text-muted font-medium tabular-nums"></span>
       </div>
@@ -434,7 +447,7 @@
     <!-- App Version Footer -->
     <footer class="pt-6 pb-2 border-t md-divider flex flex-wrap items-center justify-between gap-2 text-xs md-text-subtle">
       <span>PitchMind · Soccer Trivia Arena</span>
-      <span id="app-version" class="px-3 py-1 rounded-full md-tonal-well md-text-muted font-medium tabular-nums">v1.7.1 · 2026-12-10</span>
+      <span id="app-version" class="px-3 py-1 rounded-full md-tonal-well md-text-muted font-medium tabular-nums">v1.8.1 · 2026-12-10</span>
     </footer>
 
   </main>
@@ -1624,7 +1637,9 @@
       promptDismissed: false,
       serieALevel: 1,
       top5Level: 1,
-      top5Country: 'all',
+      top5Countries: ['epl', 'laliga', 'seriea', 'bundesliga', 'ligue1'],
+      confirmAction: null,
+      confirmTimerId: null,
       decades: 2,
       targetCount: 10,
       countryKey: 'france',
@@ -1699,6 +1714,8 @@
       eraSettings: document.getElementById('seriea-settings'),
       top5CountryWrap: document.getElementById('top5-country-wrap'),
       top5CountrySelect: document.getElementById('top5-country-select'),
+      giveupLabel: document.getElementById('giveup-label'),
+      resetLabel: document.getElementById('reset-label'),
       eraLvlBtns: document.querySelectorAll('.era-lvl-btn'),
       decadesSelect: document.getElementById('decades-select'),
       targetSelect: document.getElementById('target-select'),
@@ -1751,14 +1768,13 @@
       state.revealedMissed = true;
       SoundFX.miss();
       const target = getTargetTotal();
-      if (state.mode === 'seriea') {
-        saveBest(`seriea_l${state.serieALevel}`, `${state.guessed.length}/${target}`);
-      } else if (state.mode === 'top5') {
-        saveBest(`top5_l${state.top5Level}`, `${state.guessed.length}/${target}`);
+      const activeCount = getActiveGuessedCount();
+      if (state.mode === 'seriea' || state.mode === 'top5') {
+        saveBest(getBestKey(target), `${activeCount}/${target}`);
       }
       state.resultIcon = '⏰';
       state.resultTitle = "Time's Up!";
-      state.resultDesc = `You got ${state.guessed.length} out of ${target} in ${formatTime(state.timerLimitSec)}.`;
+      state.resultDesc = `You got ${activeCount} out of ${target} in ${formatTime(state.timerLimitSec)}.`;
       el.resultIcon.textContent = state.resultIcon;
       el.resultTitle.textContent = state.resultTitle;
       el.resultDesc.textContent = state.resultDesc;
@@ -1810,7 +1826,6 @@
     }
 
     const TOP5_COUNTRY_TO_FLAG = {
-      all: 'europe',
       epl: 'england',
       laliga: 'spain',
       seriea: 'italy',
@@ -1818,12 +1833,48 @@
       ligue1: 'france'
     };
 
+    const TOP5_COUNTRY_META = [
+      { id: 'epl', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', label: 'England', league: 'Premier League' },
+      { id: 'laliga', flag: '🇪🇸', label: 'Spain', league: 'La Liga' },
+      { id: 'seriea', flag: '🇮🇹', label: 'Italy', league: 'Serie A' },
+      { id: 'bundesliga', flag: '🇩🇪', label: 'Germany', league: 'Bundesliga' },
+      { id: 'ligue1', flag: '🇫🇷', label: 'France', league: 'Ligue 1' }
+    ];
+
+    const CHECK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-emerald-500 shrink-0"><path d="M20 6 9 17l-5-5"/></svg>';
+    const CHECK_CIRCLE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-emerald-500 shrink-0"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+
     function getActiveFlagKey() {
       if (state.mode === 'country') return state.countryKey;
       if (state.mode === 'club') return LEAGUE_TO_COUNTRY[CLUBS[state.clubKey].league] || 'europe';
       if (state.mode === 'seriea') return 'italy';
-      if (state.mode === 'top5') return TOP5_COUNTRY_TO_FLAG[state.top5Country] || 'europe';
+      if (state.mode === 'top5' && state.top5Countries.length === 1) {
+        return TOP5_COUNTRY_TO_FLAG[state.top5Countries[0]] || 'europe';
+      }
       return 'europe';
+    }
+
+    function persistAppState() {
+      try {
+        const snapshot = {
+          mode: state.mode,
+          countryKey: state.countryKey,
+          clubKey: state.clubKey,
+          serieALevel: state.serieALevel,
+          top5Level: state.top5Level,
+          top5Countries: state.top5Countries,
+          decades: state.decades,
+          targetCount: state.targetCount,
+          timerMode: state.timerMode,
+          timerLimitSec: state.timerLimitSec,
+          promptDismissed: state.promptDismissed,
+          sessions: {
+            ...state.sessions,
+            [getSessionKey()]: buildSessionSnapshot()
+          }
+        };
+        localStorage.setItem('pitchmind_state_v1', JSON.stringify(snapshot));
+      } catch (_) {}
     }
 
     function applyFlagTheme() {
@@ -1856,13 +1907,11 @@
     function getSessionKey(mode = state.mode) {
       if (mode === 'country') return `country_${state.countryKey}`;
       if (mode === 'club') return `club_${state.clubKey}`;
-      if (mode === 'top5') return `top5_${state.top5Country}`;
       return mode;
     }
 
-    function saveCurrentSession() {
-      pauseTimer();
-      state.sessions[getSessionKey()] = {
+    function buildSessionSnapshot() {
+      return {
         guessed: [...state.guessed],
         revealedMissed: state.revealedMissed,
         finished: state.finished,
@@ -1882,20 +1931,26 @@
       };
     }
 
+    function saveCurrentSession() {
+      pauseTimer();
+      state.sessions[getSessionKey()] = buildSessionSnapshot();
+      persistAppState();
+    }
+
     function loadSession(key) {
       const sess = state.sessions[key] || createEmptySession(state.timerLimitSec);
-      state.guessed = [...sess.guessed];
-      state.revealedMissed = sess.revealedMissed;
-      state.finished = sess.finished;
-      state.streak = sess.streak;
-      state.elapsedSec = sess.elapsedSec;
+      state.guessed = [...(sess.guessed || [])];
+      state.revealedMissed = !!sess.revealedMissed;
+      state.finished = !!sess.finished;
+      state.streak = sess.streak || 0;
+      state.elapsedSec = sess.elapsedSec || 0;
       state.remainingSec = typeof sess.remainingSec === 'number' ? sess.remainingSec : state.timerLimitSec;
-      state.timerStarted = sess.timerStarted;
-      state.feedbackMsg = sess.feedbackMsg;
-      state.feedbackTone = sess.feedbackTone;
-      state.resultTitle = sess.resultTitle;
-      state.resultDesc = sess.resultDesc;
-      state.resultIcon = sess.resultIcon;
+      state.timerStarted = !!sess.timerStarted;
+      state.feedbackMsg = sess.feedbackMsg || 'Type a name and press Enter. Accents and minor typos are automatically handled.';
+      state.feedbackTone = sess.feedbackTone || 'neutral';
+      state.resultTitle = sess.resultTitle || 'Full Time!';
+      state.resultDesc = sess.resultDesc || '';
+      state.resultIcon = sess.resultIcon || '🏆';
       if (typeof sess.decades === 'number') state.decades = sess.decades;
       if (typeof sess.targetCount === 'number') state.targetCount = sess.targetCount;
       if (typeof sess.serieALevel === 'number') state.serieALevel = sess.serieALevel;
@@ -1903,7 +1958,6 @@
 
       el.decadesSelect.value = String(state.decades);
       el.targetSelect.value = String(state.targetCount);
-      el.top5CountrySelect.value = state.top5Country;
       updateTimerDisplay();
       el.streakDisplay.textContent = state.streak;
       el.guessInput.value = '';
@@ -1918,6 +1972,7 @@
         el.resultBanner.classList.add('hidden');
         if (state.timerStarted) resumeInterval();
       }
+      persistAppState();
     }
 
     function getEligiblePlayers() {
@@ -1937,13 +1992,30 @@
 
     function getTop5Leagues() {
       const key = 'l' + state.top5Level;
-      const list = state.top5Country === 'all'
-        ? TOP5_LEAGUES
-        : TOP5_LEAGUES.filter(l => l.id === state.top5Country);
-      return list.map(l => ({
-        ...l,
-        clubs: l.clubs.filter(c => c[key])
-      }));
+      const selected = new Set(state.top5Countries);
+      return TOP5_LEAGUES
+        .filter(l => selected.has(l.id))
+        .map(l => ({
+          ...l,
+          clubs: l.clubs.filter(c => c[key])
+        }));
+    }
+
+    function getActiveGuessedCount() {
+      if (state.mode === 'top5') {
+        const valid = new Set();
+        getTop5Leagues().forEach(l => l.clubs.forEach(c => valid.add(c.name)));
+        return state.guessed.filter(g => valid.has(g.name)).length;
+      }
+      return state.guessed.length;
+    }
+
+    function getBestKey(target) {
+      if (state.mode === 'country') return `c_${state.countryKey}_${state.decades}d_${target}`;
+      if (state.mode === 'club') return `cl_${state.clubKey}_${state.decades}d_${target}`;
+      if (state.mode === 'seriea') return `seriea_l${state.serieALevel}`;
+      const sorted = [...state.top5Countries].sort();
+      return sorted.length === 5 ? `top5_l${state.top5Level}` : `top5_${sorted.join('+')}_l${state.top5Level}`;
     }
 
     function getTargetTotal() {
@@ -1982,10 +2054,12 @@
         const active = k === state.countryKey;
         const btn = document.createElement('button');
         btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(active));
         btn.dataset.country = k;
         btn.className = active
-          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 md-flag-accent-btn shadow-sm'
-          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 md-tonal-well md-text-muted hover:opacity-90';
+          ? 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 md-flag-accent-btn shadow-sm'
+          : 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 md-tonal-well md-text-muted hover:opacity-90';
         btn.innerHTML = `<span>${v.flag}</span><span>${v.name}</span>`;
         btn.addEventListener('click', () => {
           if (k === state.countryKey) return;
@@ -1998,6 +2072,40 @@
           el.guessInput.focus();
         });
         el.countryTabs.appendChild(btn);
+      });
+    }
+
+    function renderTop5CountryChecks() {
+      el.top5CountryWrap.querySelectorAll('.top5-country-pill').forEach(n => n.remove());
+      TOP5_COUNTRY_META.forEach(item => {
+        const checked = state.top5Countries.includes(item.id);
+        const label = document.createElement('label');
+        label.className = checked
+          ? 'top5-country-pill shrink-0 cursor-pointer select-none px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 md-flag-accent-btn shadow-sm'
+          : 'top5-country-pill shrink-0 cursor-pointer select-none px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 md-tonal-well md-text-muted hover:opacity-90';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = item.id;
+        cb.checked = checked;
+        cb.className = 'sr-only';
+        cb.setAttribute('aria-label', `${item.label} (${item.league})`);
+        cb.addEventListener('change', () => {
+          if (!cb.checked && state.top5Countries.length <= 1) {
+            cb.checked = true;
+            setFeedback('Select at least one country in Top 5.', 'warn');
+            return;
+          }
+          if (cb.checked) {
+            if (!state.top5Countries.includes(item.id)) state.top5Countries.push(item.id);
+          } else {
+            state.top5Countries = state.top5Countries.filter(id => id !== item.id);
+          }
+          applyEraChange();
+        });
+        const checkMark = checked ? '<span class="text-[11px] leading-none">✓</span>' : '<span class="w-2.5 h-2.5 rounded-sm border border-current opacity-40"></span>';
+        label.appendChild(cb);
+        label.insertAdjacentHTML('beforeend', `${checkMark}<span>${item.flag}</span><span>${item.label}</span>`);
+        el.top5CountryWrap.appendChild(label);
       });
     }
 
@@ -2030,9 +2138,10 @@
 
       el.modeTabs.forEach(btn => {
         const active = btn.dataset.mode === state.mode;
+        btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 md-flag-accent-btn shadow-md'
-          : 'mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 md-text-muted hover:opacity-90';
+          ? 'mode-tab px-3 sm:px-4 py-2 rounded-xl sm:rounded-full text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 sm:gap-2 md-flag-accent-btn shadow-md'
+          : 'mode-tab px-3 sm:px-4 py-2 rounded-xl sm:rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 sm:gap-2 md-text-muted hover:opacity-90';
       });
 
       const isPlayerMode = state.mode === 'country' || state.mode === 'club';
@@ -2042,11 +2151,12 @@
       el.entitySelectWrap.classList.toggle('hidden', state.mode !== 'club');
       el.eraSettings.classList.toggle('hidden', !isEraMode);
       el.top5CountryWrap.classList.toggle('hidden', state.mode !== 'top5');
-      if (state.mode === 'top5') el.top5CountrySelect.value = state.top5Country;
 
       if (state.mode === 'country') renderCountryTabs();
+      if (state.mode === 'top5') renderTop5CountryChecks();
       el.decadesTabs.forEach(btn => {
         const active = Number(btn.dataset.decades) === state.decades;
+        btn.setAttribute('aria-pressed', String(active));
         btn.className = active
           ? 'decades-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition-all md-flag-accent-btn shadow-sm'
           : 'decades-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all md-text-muted hover:opacity-90';
@@ -2056,14 +2166,16 @@
         const activeLvl = state.mode === 'seriea' ? state.serieALevel : state.top5Level;
         el.eraLvlBtns.forEach(btn => {
           const active = Number(btn.dataset.level) === activeLvl;
+          btn.setAttribute('aria-pressed', String(active));
           btn.className = active
-            ? 'era-lvl-btn px-4 py-1.5 rounded-full text-xs font-bold transition-all md-flag-accent-btn shadow-sm'
-            : 'era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all md-text-muted hover:opacity-90';
+            ? 'era-lvl-btn px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold transition-all md-flag-accent-btn shadow-sm'
+            : 'era-lvl-btn px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all md-text-muted hover:opacity-90';
         });
       }
 
       el.timerModeBtns.forEach(btn => {
         const active = btn.dataset.timerMode === state.timerMode;
+        btn.setAttribute('aria-pressed', String(active));
         btn.className = active
           ? 'timer-mode-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 md-flag-accent-btn shadow-sm'
           : 'timer-mode-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 md-text-muted hover:opacity-90';
@@ -2071,6 +2183,7 @@
       el.timerDurations.classList.toggle('hidden', state.timerMode !== 'timed');
       el.timerDurBtns.forEach(btn => {
         const active = Number(btn.dataset.sec) === state.timerLimitSec;
+        btn.setAttribute('aria-pressed', String(active));
         btn.className = active
           ? 'timer-dur-btn px-2.5 py-1 rounded-full text-xs font-bold transition-all md-flag-accent-btn shadow-sm'
           : 'timer-dur-btn px-2.5 py-1 rounded-full text-xs font-semibold transition-all md-text-muted hover:opacity-90';
@@ -2079,9 +2192,10 @@
       updateTimerDisplay();
 
       const target = getTargetTotal();
-      el.scoreCurrent.textContent = state.guessed.length;
+      const activeCount = getActiveGuessedCount();
+      el.scoreCurrent.textContent = activeCount;
       el.scoreTarget.textContent = target;
-      const pct = target > 0 ? Math.min(100, Math.round((state.guessed.length / target) * 100)) : 0;
+      const pct = target > 0 ? Math.min(100, Math.round((activeCount / target) * 100)) : 0;
       el.progressBar.style.width = `${pct}%`;
 
       if (state.mode === 'country') {
@@ -2121,7 +2235,7 @@
           3: { range: '2000–2026', span: '2000–01 through 2026–27' }
         }[state.top5Level];
         const leagues = getTop5Leagues();
-        if (state.top5Country !== 'all' && leagues.length === 1) {
+        if (leagues.length === 1) {
           const lg = leagues[0];
           const flag = lg.country.split(' ')[0];
           el.challengeBadge.textContent = flag;
@@ -2132,18 +2246,15 @@
         } else {
           const countsSummary = leagues.map(l => `${l.name} (${l.clubs.length})`).join(', ');
           el.challengeBadge.textContent = '🌍';
-          el.challengeKicker.textContent = `Top 5 Leagues · Level ${state.top5Level} (${levelMeta.range})`;
-          el.challengeTitle.textContent = `All ${target} Top 5 League Clubs (${levelMeta.range})`;
+          el.challengeKicker.textContent = `Top 5 · Level ${state.top5Level} (${levelMeta.range})`;
+          el.challengeTitle.textContent = `All ${target} Top 5 Clubs (${levelMeta.range})`;
           el.challengeSubtitle.textContent = `${countsSummary} · ${levelMeta.span}.`;
-          el.guessInput.placeholder = 'Type any club from England, Spain, Italy, Germany, or France...';
+          el.guessInput.placeholder = 'Type any club from selected leagues...';
         }
-        el.poolInfo.textContent = `${target - state.guessed.length} clubs remaining`;
+        el.poolInfo.textContent = `${Math.max(0, target - activeCount)} clubs remaining`;
       }
 
-      const bestKey = state.mode === 'country' ? `c_${state.countryKey}_${state.decades}d_${target}`
-        : state.mode === 'club' ? `cl_${state.clubKey}_${state.decades}d_${target}`
-        : state.mode === 'seriea' ? `seriea_l${state.serieALevel}`
-        : state.top5Country === 'all' ? `top5_l${state.top5Level}` : `top5_${state.top5Country}_l${state.top5Level}`;
+      const bestKey = getBestKey(target);
       if (state.bests[bestKey]) {
         el.bestBadge.textContent = `Best: ${state.bests[bestKey]}`;
         el.bestBadge.classList.remove('hidden');
@@ -2169,6 +2280,7 @@
         for (let i = 0; i < target; i++) {
           const item = state.guessed[i];
           const card = document.createElement('div');
+          card.dataset.slotIndex = String(i);
           if (item) {
             card.className = 'animate-pop rounded-2xl md-tonal-well p-4 sm:p-5 flex items-center justify-between gap-3 shadow-sm';
             card.style.borderColor = 'var(--flag-soft-border)';
@@ -2184,7 +2296,7 @@
                   ${item.typoMatch ? '<span class="text-amber-500 font-medium">· typo ok</span>' : ''}
                 </div>
               </div>
-              <i data-lucide="check-circle-2" class="h-5 w-5 text-emerald-500 shrink-0"></i>
+              ${CHECK_CIRCLE_SVG}
             `;
           } else {
             card.className = 'rounded-2xl border border-dashed p-4 sm:p-5 flex items-center justify-between md-text-subtle';
@@ -2230,13 +2342,14 @@
         getSerieAClubs().forEach((team, idx) => {
           const hit = guessedMap.get(team.name);
           const card = document.createElement('div');
+          card.dataset.clubName = team.name;
           if (hit) {
             card.className = 'animate-pop rounded-2xl md-tonal-well p-4 flex flex-col justify-between shadow-sm';
             card.style.borderColor = 'var(--flag-soft-border)';
             card.innerHTML = `
               <div class="flex items-center justify-between gap-2">
                 <span class="text-sm font-bold md-text truncate">${team.name}</span>
-                <i data-lucide="check" class="h-4 w-4 text-emerald-500 shrink-0"></i>
+                ${CHECK_SVG}
               </div>
               <span class="text-xs md-text-muted mt-1.5">${team.years}</span>
             `;
@@ -2271,10 +2384,11 @@
           league.clubs.forEach((c, idx) => {
             const hit = guessedMap.get(c.name);
             const card = document.createElement('div');
+            card.dataset.clubName = c.name;
             if (hit) {
               card.className = 'animate-pop rounded-2xl md-tonal-well p-4 flex items-center justify-between gap-2 shadow-sm';
               card.style.borderColor = 'var(--flag-soft-border)';
-              card.innerHTML = `<span class="text-sm font-bold md-text truncate">${c.name}</span><i data-lucide="check" class="h-4 w-4 text-emerald-500 shrink-0"></i>`;
+              card.innerHTML = `<span class="text-sm font-bold md-text truncate">${c.name}</span>${CHECK_SVG}`;
             } else if (state.revealedMissed) {
               card.className = 'rounded-2xl border p-4 flex items-center';
               card.style.backgroundColor = 'var(--md-slot-missed-bg)';
@@ -2304,7 +2418,7 @@
                 <div class="text-sm font-bold md-text">${league.name}</div>
                 <div class="text-xs md-text-muted mt-0.5">${league.country}</div>
               </div>
-              <span class="px-3 py-1 rounded-full text-xs font-bold tabular-nums ${hitCount === league.clubs.length ? 'bg-emerald-500/20 text-emerald-500' : 'md-tonal-well md-text'}">
+              <span data-league-badge="${league.id}" class="px-3 py-1 rounded-full text-xs font-bold tabular-nums ${hitCount === league.clubs.length ? 'bg-emerald-500/20 text-emerald-500' : 'md-tonal-well md-text'}">
                 ${hitCount}/${league.clubs.length}
               </span>
             </div>
@@ -2312,14 +2426,14 @@
               ${league.clubs.map((c, idx) => {
                 const hit = guessedMap.get(c.name);
                 if (hit) {
-                  return `<div class="animate-pop px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold md-text flex items-center justify-between gap-2" style="background: var(--md-slot-hit-bg); border-color: var(--flag-soft-border)">
+                  return `<div data-club-name="${c.name}" class="animate-pop px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold md-text flex items-center justify-between gap-2" style="background: var(--md-slot-hit-bg); border-color: var(--flag-soft-border)">
                     <span class="truncate">${c.name}</span>
-                    <i data-lucide="check" class="h-3.5 w-3.5 text-emerald-500 shrink-0"></i>
+                    ${CHECK_SVG}
                   </div>`;
                 } else if (state.revealedMissed) {
-                  return `<div class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium truncate" style="background: var(--md-slot-missed-bg); border-color: var(--md-slot-missed-border); color: var(--md-slot-missed-text)">${c.name}</div>`;
+                  return `<div data-club-name="${c.name}" class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium truncate" style="background: var(--md-slot-missed-bg); border-color: var(--md-slot-missed-border); color: var(--md-slot-missed-text)">${c.name}</div>`;
                 } else {
-                  return `<div class="px-3.5 py-2 rounded-xl border text-xs md-text-subtle tabular-nums" style="background: var(--md-slot-empty-bg); border-color: var(--md-outline-variant)">#${idx + 1} · ———</div>`;
+                  return `<div data-club-name="${c.name}" class="px-3.5 py-2 rounded-xl border text-xs md-text-subtle tabular-nums" style="background: var(--md-slot-empty-bg); border-color: var(--md-outline-variant)">#${idx + 1} · ———</div>`;
                 }
               }).join('')}
             </div>
@@ -2329,8 +2443,68 @@
         el.quizBoard.appendChild(cols);
         }
       }
+    }
 
-      if (window.lucide) window.lucide.createIcons();
+    function patchBoardForMatch(item) {
+      if (state.mode === 'country' || state.mode === 'club') {
+        const idx = state.guessed.length - 1;
+        const card = el.quizBoard.querySelector(`[data-slot-index="${idx}"]`);
+        if (!card) { renderBoard(); return; }
+        card.className = 'animate-pop rounded-2xl md-tonal-well p-4 sm:p-5 flex items-center justify-between gap-3 shadow-sm';
+        card.style.backgroundColor = '';
+        card.style.borderColor = 'var(--flag-soft-border)';
+        card.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xs font-bold tabular-nums" style="color: var(--flag-accent)">#${idx + 1}</span>
+              <span class="text-sm sm:text-base font-bold md-text truncate">${item.name}</span>
+            </div>
+            <div class="text-xs md-text-muted mt-1.5 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full md-card md-text font-semibold">${item.pos}</span>
+              <span>${item.start}–${item.end}</span>
+              ${item.typoMatch ? '<span class="text-amber-500 font-medium">· typo ok</span>' : ''}
+            </div>
+          </div>
+          ${CHECK_CIRCLE_SVG}
+        `;
+      } else if (state.mode === 'seriea') {
+        const card = Array.from(el.quizBoard.querySelectorAll('[data-club-name]')).find(n => n.dataset.clubName === item.name);
+        if (!card) { renderBoard(); return; }
+        card.className = 'animate-pop rounded-2xl md-tonal-well p-4 flex flex-col justify-between shadow-sm';
+        card.style.backgroundColor = '';
+        card.style.borderColor = 'var(--flag-soft-border)';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold md-text truncate">${item.name}</span>
+            ${CHECK_SVG}
+          </div>
+          <span class="text-xs md-text-muted mt-1.5">${item.years}</span>
+        `;
+      } else if (state.mode === 'top5') {
+        const leagues = getTop5Leagues();
+        const card = Array.from(el.quizBoard.querySelectorAll('[data-club-name]')).find(n => n.dataset.clubName === item.name);
+        if (!card) { renderBoard(); return; }
+        if (leagues.length === 1) {
+          card.className = 'animate-pop rounded-2xl md-tonal-well p-4 flex items-center justify-between gap-2 shadow-sm';
+          card.style.backgroundColor = '';
+          card.style.borderColor = 'var(--flag-soft-border)';
+          card.innerHTML = `<span class="text-sm font-bold md-text truncate">${item.name}</span>${CHECK_SVG}`;
+        } else {
+          card.className = 'animate-pop px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold md-text flex items-center justify-between gap-2';
+          card.style.background = 'var(--md-slot-hit-bg)';
+          card.style.borderColor = 'var(--flag-soft-border)';
+          card.innerHTML = `<span class="truncate">${item.name}</span>${CHECK_SVG}`;
+          const guessedSet = new Set(state.guessed.map(g => g.name));
+          leagues.forEach(lg => {
+            const badge = el.quizBoard.querySelector(`[data-league-badge="${lg.id}"]`);
+            if (badge) {
+              const hitCount = lg.clubs.filter(c => guessedSet.has(c.name)).length;
+              badge.textContent = `${hitCount}/${lg.clubs.length}`;
+              badge.className = `px-3 py-1 rounded-full text-xs font-bold tabular-nums ${hitCount === lg.clubs.length ? 'bg-emerald-500/20 text-emerald-500' : 'md-tonal-well md-text'}`;
+            }
+          });
+        }
+      }
     }
 
     // =========================================================================
@@ -2386,7 +2560,8 @@
 
           checkCompletion();
           renderHeaderAndMeta();
-          renderBoard();
+          patchBoardForMatch(item);
+          persistAppState();
           return;
         }
 
@@ -2433,7 +2608,8 @@
           setFeedback(res.exact ? `Unlocked ${item.name}!` : `Accepted typo → ${item.name}`, res.exact ? 'success' : 'typo');
           checkCompletion();
           renderHeaderAndMeta();
-          renderBoard();
+          patchBoardForMatch(item);
+          persistAppState();
         } else if (!isAuto) {
           state.streak = 0;
           el.streakDisplay.textContent = 0;
@@ -2469,7 +2645,8 @@
           setFeedback(res.exact ? `${item.name} (${league})` : `Accepted typo → ${item.name} (${league})`, res.exact ? 'success' : 'typo');
           checkCompletion();
           renderHeaderAndMeta();
-          renderBoard();
+          patchBoardForMatch(item);
+          persistAppState();
         } else if (!isAuto) {
           state.streak = 0;
           el.streakDisplay.textContent = 0;
@@ -2483,17 +2660,16 @@
 
     function checkCompletion() {
       const target = getTargetTotal();
-      if (state.guessed.length >= target && target > 0) {
+      const activeCount = getActiveGuessedCount();
+      if (activeCount >= target && target > 0) {
         state.finished = true;
         stopTimer();
         SoundFX.win();
 
         const timeStr = formatTime(state.elapsedSec);
-        const bestKey = state.mode === 'country' ? `c_${state.countryKey}_${state.decades}d_${target}`
-          : state.mode === 'club' ? `cl_${state.clubKey}_${state.decades}d_${target}`
-          : state.mode === 'seriea' ? `seriea_l${state.serieALevel}`
-          : `top5_l${state.top5Level}`;
-        saveBest(bestKey, `${target}/${target} (${timeStr})`);
+        saveBest(getBestKey(target), `${target}/${target} (${timeStr})`);
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'quiz_complete', quiz_mode: state.mode, target_count: target, elapsed_sec: state.elapsedSec });
 
         state.resultIcon = '🏆';
         state.resultTitle = 'Clean Sheet! Quiz Complete!';
@@ -2539,14 +2715,13 @@
       state.revealedMissed = true;
       stopTimer();
       const target = getTargetTotal();
-      if (state.mode === 'seriea') {
-        saveBest(`seriea_l${state.serieALevel}`, `${state.guessed.length}/${target}`);
-      } else if (state.mode === 'top5') {
-        saveBest(`top5_l${state.top5Level}`, `${state.guessed.length}/${target}`);
+      const activeCount = getActiveGuessedCount();
+      if (state.mode === 'seriea' || state.mode === 'top5') {
+        saveBest(getBestKey(target), `${activeCount}/${target}`);
       }
       state.resultIcon = '📋';
       state.resultTitle = 'Full Time — Answers Revealed';
-      state.resultDesc = `You scored ${state.guessed.length} out of ${target} in ${formatTime(state.elapsedSec)}.`;
+      state.resultDesc = `You scored ${activeCount} out of ${target} in ${formatTime(state.elapsedSec)}.`;
       el.resultIcon.textContent = state.resultIcon;
       el.resultTitle.textContent = state.resultTitle;
       el.resultDesc.textContent = state.resultDesc;
@@ -2594,22 +2769,20 @@
       } else if (state.mode === 'seriea') {
         const valid = new Set(getSerieAClubs().map(c => c.name));
         state.guessed = state.guessed.filter(g => valid.has(g.name));
-      } else if (state.mode === 'top5') {
-        const valid = new Set();
-        getTop5Leagues().forEach(l => l.clubs.forEach(c => valid.add(c.name)));
-        state.guessed = state.guessed.filter(g => valid.has(g.name));
       }
 
       const target = getTargetTotal();
-      if (state.finished && !state.revealedMissed && state.guessed.length < target) {
+      const activeCount = getActiveGuessedCount();
+      if (state.finished && !state.revealedMissed && activeCount < target) {
         state.finished = false;
         el.resultBanner.classList.add('hidden');
         if (state.timerStarted) resumeInterval();
-      } else if (!state.finished && state.guessed.length >= target && target > 0) {
+      } else if (!state.finished && activeCount >= target && target > 0) {
         checkCompletion();
       }
       renderHeaderAndMeta();
       renderBoard();
+      persistAppState();
     }
 
     function switchRandomEntity() {
@@ -2634,6 +2807,8 @@
         if (nextMode === state.mode) return;
         saveCurrentSession();
         state.mode = nextMode;
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'mode_switch', quiz_mode: nextMode });
         populateEntitySelect();
         loadSession(getSessionKey(nextMode));
         renderHeaderAndMeta();
@@ -2646,11 +2821,33 @@
       state.promptDismissed = true;
       state.timerMode = mode;
       if (limitSec !== null) state.timerLimitSec = limitSec;
-      if (state.timerStarted || state.guessed.length > 0 || state.finished) {
-        resetQuiz(false);
+      if (mode === 'timed') {
+        state.remainingSec = Math.max(1, state.timerLimitSec - state.elapsedSec);
       } else {
         state.remainingSec = state.timerLimitSec;
-        renderHeaderAndMeta();
+      }
+      renderHeaderAndMeta();
+      persistAppState();
+    }
+
+    function clearConfirmAction() {
+      clearTimeout(state.confirmTimerId);
+      state.confirmAction = null;
+      el.giveupLabel.textContent = 'Give Up';
+      el.resetLabel.textContent = 'Reset';
+    }
+
+    function handleConfirmAction(action, fn) {
+      if (state.confirmAction === action) {
+        clearConfirmAction();
+        fn();
+        persistAppState();
+      } else {
+        clearConfirmAction();
+        state.confirmAction = action;
+        if (action === 'giveup') el.giveupLabel.textContent = 'Confirm?';
+        if (action === 'reset') el.resetLabel.textContent = 'Confirm?';
+        state.confirmTimerId = setTimeout(clearConfirmAction, 3000);
       }
     }
 
@@ -2715,14 +2912,7 @@
       el.guessInput.focus();
     });
 
-    el.top5CountrySelect.addEventListener('change', (e) => {
-      saveCurrentSession();
-      state.top5Country = e.target.value;
-      loadSession(getSessionKey());
-      renderHeaderAndMeta();
-      renderBoard();
-      el.guessInput.focus();
-    });
+
 
     el.eraLvlBtns.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2740,10 +2930,10 @@
 
     el.randomBtn.addEventListener('click', switchRandomEntity);
     el.hintBtn.addEventListener('click', giveHint);
-    el.giveupBtn.addEventListener('click', giveUp);
-    el.resetBtn.addEventListener('click', () => resetQuiz(false));
-    el.playAgainBtn.addEventListener('click', () => resetQuiz(false));
-    el.nextRandomBtn.addEventListener('click', () => resetQuiz(true));
+    el.giveupBtn.addEventListener('click', () => handleConfirmAction('giveup', giveUp));
+    el.resetBtn.addEventListener('click', () => handleConfirmAction('reset', () => resetQuiz(false)));
+    el.playAgainBtn.addEventListener('click', () => { resetQuiz(false); persistAppState(); });
+    el.nextRandomBtn.addEventListener('click', () => { resetQuiz(true); persistAppState(); });
 
     el.muteBtn.addEventListener('click', () => {
       const m = SoundFX.toggleMute();
@@ -2764,9 +2954,35 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme();
-      const countryKeys = Object.keys(COUNTRIES);
-      state.countryKey = countryKeys[Math.floor(Math.random() * countryKeys.length)];
+      let restored = false;
+      try {
+        const raw = localStorage.getItem('pitchmind_state_v1');
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === 'object') {
+            if (saved.mode && ['country', 'club', 'seriea', 'top5'].includes(saved.mode)) state.mode = saved.mode;
+            if (saved.countryKey && COUNTRIES[saved.countryKey]) state.countryKey = saved.countryKey;
+            if (saved.clubKey && CLUBS[saved.clubKey]) state.clubKey = saved.clubKey;
+            if (typeof saved.serieALevel === 'number') state.serieALevel = saved.serieALevel;
+            if (typeof saved.top5Level === 'number') state.top5Level = saved.top5Level;
+            if (Array.isArray(saved.top5Countries) && saved.top5Countries.length > 0) state.top5Countries = saved.top5Countries;
+            if (typeof saved.decades === 'number') state.decades = saved.decades;
+            if (typeof saved.targetCount === 'number') state.targetCount = saved.targetCount;
+            if (saved.timerMode === 'fun' || saved.timerMode === 'timed') state.timerMode = saved.timerMode;
+            if (typeof saved.timerLimitSec === 'number') state.timerLimitSec = saved.timerLimitSec;
+            if (typeof saved.promptDismissed === 'boolean') state.promptDismissed = saved.promptDismissed;
+            if (saved.sessions && typeof saved.sessions === 'object') state.sessions = { ...state.sessions, ...saved.sessions };
+            restored = true;
+          }
+        }
+      } catch (_) {}
+
+      if (!restored) {
+        const countryKeys = Object.keys(COUNTRIES);
+        state.countryKey = countryKeys[Math.floor(Math.random() * countryKeys.length)];
+      }
       populateEntitySelect();
+      loadSession(getSessionKey());
       renderHeaderAndMeta();
       renderBoard();
       if (window.lucide) window.lucide.createIcons();
