@@ -291,12 +291,25 @@
           </button>
         </div>
 
-        <div id="seriea-settings" class="hidden flex flex-wrap items-center gap-2">
-          <span class="text-xs font-semibold md-text-muted mr-1.5">Level:</span>
-          <div class="flex flex-wrap items-center gap-1 rounded-full md-track p-1">
-            <button data-level="1" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 1 · 2020–2026</button>
-            <button data-level="2" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 2 · 2010–2026</button>
-            <button data-level="3" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 3 · 2000–2026</button>
+        <div id="seriea-settings" class="hidden flex flex-wrap items-center gap-3">
+          <div id="top5-country-wrap" class="hidden flex items-center gap-2 md-tonal-well rounded-full px-4 py-2">
+            <label for="top5-country-select" class="text-xs font-medium md-text-muted">Country:</label>
+            <select id="top5-country-select" class="md-select bg-transparent text-xs font-bold md-text focus:outline-none cursor-pointer max-w-[200px]">
+              <option value="all">🌍 All 5 Countries</option>
+              <option value="epl">🏴󠁧󠁢󠁥󠁮󠁧󠁿 England (Premier League)</option>
+              <option value="laliga">🇪🇸 Spain (La Liga)</option>
+              <option value="seriea">🇮🇹 Italy (Serie A)</option>
+              <option value="bundesliga">🇩🇪 Germany (Bundesliga)</option>
+              <option value="ligue1">🇫🇷 France (Ligue 1)</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold md-text-muted mr-1">Level:</span>
+            <div class="flex flex-wrap items-center gap-1 rounded-full md-track p-1">
+              <button data-level="1" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 1 · 2020–2026</button>
+              <button data-level="2" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 2 · 2010–2026</button>
+              <button data-level="3" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 3 · 2000–2026</button>
+            </div>
           </div>
         </div>
 
@@ -421,7 +434,7 @@
     <!-- App Version Footer -->
     <footer class="pt-6 pb-2 border-t md-divider flex flex-wrap items-center justify-between gap-2 text-xs md-text-subtle">
       <span>PitchMind · Soccer Trivia Arena</span>
-      <span id="app-version" class="px-3 py-1 rounded-full md-tonal-well md-text-muted font-medium tabular-nums">v1.7.0 · 2026-12-10</span>
+      <span id="app-version" class="px-3 py-1 rounded-full md-tonal-well md-text-muted font-medium tabular-nums">v1.7.1 · 2026-12-10</span>
     </footer>
 
   </main>
@@ -1611,6 +1624,7 @@
       promptDismissed: false,
       serieALevel: 1,
       top5Level: 1,
+      top5Country: 'all',
       decades: 2,
       targetCount: 10,
       countryKey: 'france',
@@ -1683,6 +1697,8 @@
       countryTabs: document.getElementById('country-tabs'),
       decadesTabs: document.querySelectorAll('.decades-tab'),
       eraSettings: document.getElementById('seriea-settings'),
+      top5CountryWrap: document.getElementById('top5-country-wrap'),
+      top5CountrySelect: document.getElementById('top5-country-select'),
       eraLvlBtns: document.querySelectorAll('.era-lvl-btn'),
       decadesSelect: document.getElementById('decades-select'),
       targetSelect: document.getElementById('target-select'),
@@ -1793,10 +1809,20 @@
       if (window.lucide) window.lucide.createIcons();
     }
 
+    const TOP5_COUNTRY_TO_FLAG = {
+      all: 'europe',
+      epl: 'england',
+      laliga: 'spain',
+      seriea: 'italy',
+      bundesliga: 'germany',
+      ligue1: 'france'
+    };
+
     function getActiveFlagKey() {
       if (state.mode === 'country') return state.countryKey;
       if (state.mode === 'club') return LEAGUE_TO_COUNTRY[CLUBS[state.clubKey].league] || 'europe';
       if (state.mode === 'seriea') return 'italy';
+      if (state.mode === 'top5') return TOP5_COUNTRY_TO_FLAG[state.top5Country] || 'europe';
       return 'europe';
     }
 
@@ -1830,6 +1856,7 @@
     function getSessionKey(mode = state.mode) {
       if (mode === 'country') return `country_${state.countryKey}`;
       if (mode === 'club') return `club_${state.clubKey}`;
+      if (mode === 'top5') return `top5_${state.top5Country}`;
       return mode;
     }
 
@@ -1876,6 +1903,7 @@
 
       el.decadesSelect.value = String(state.decades);
       el.targetSelect.value = String(state.targetCount);
+      el.top5CountrySelect.value = state.top5Country;
       updateTimerDisplay();
       el.streakDisplay.textContent = state.streak;
       el.guessInput.value = '';
@@ -1909,7 +1937,10 @@
 
     function getTop5Leagues() {
       const key = 'l' + state.top5Level;
-      return TOP5_LEAGUES.map(l => ({
+      const list = state.top5Country === 'all'
+        ? TOP5_LEAGUES
+        : TOP5_LEAGUES.filter(l => l.id === state.top5Country);
+      return list.map(l => ({
         ...l,
         clubs: l.clubs.filter(c => c[key])
       }));
@@ -2010,6 +2041,8 @@
       el.countryTabs.classList.toggle('hidden', state.mode !== 'country');
       el.entitySelectWrap.classList.toggle('hidden', state.mode !== 'club');
       el.eraSettings.classList.toggle('hidden', !isEraMode);
+      el.top5CountryWrap.classList.toggle('hidden', state.mode !== 'top5');
+      if (state.mode === 'top5') el.top5CountrySelect.value = state.top5Country;
 
       if (state.mode === 'country') renderCountryTabs();
       el.decadesTabs.forEach(btn => {
@@ -2087,19 +2120,30 @@
           2: { range: '2010–2026', span: '2010–11 through 2026–27' },
           3: { range: '2000–2026', span: '2000–01 through 2026–27' }
         }[state.top5Level];
-        const countsSummary = getTop5Leagues().map(l => `${l.name} (${l.clubs.length})`).join(', ');
-        el.challengeBadge.textContent = '🌍';
-        el.challengeKicker.textContent = `Top 5 Leagues · Level ${state.top5Level} (${levelMeta.range})`;
-        el.challengeTitle.textContent = `All ${target} Top 5 League Clubs (${levelMeta.range})`;
-        el.challengeSubtitle.textContent = `${countsSummary} · ${levelMeta.span}.`;
+        const leagues = getTop5Leagues();
+        if (state.top5Country !== 'all' && leagues.length === 1) {
+          const lg = leagues[0];
+          const flag = lg.country.split(' ')[0];
+          el.challengeBadge.textContent = flag;
+          el.challengeKicker.textContent = `${lg.country} · ${lg.name} · Level ${state.top5Level} (${levelMeta.range})`;
+          el.challengeTitle.textContent = `All ${target} ${lg.name} Clubs (${levelMeta.range})`;
+          el.challengeSubtitle.textContent = `Name all ${target} clubs that played in ${lg.name} from ${levelMeta.span}.`;
+          el.guessInput.placeholder = `Type a ${lg.name} club name...`;
+        } else {
+          const countsSummary = leagues.map(l => `${l.name} (${l.clubs.length})`).join(', ');
+          el.challengeBadge.textContent = '🌍';
+          el.challengeKicker.textContent = `Top 5 Leagues · Level ${state.top5Level} (${levelMeta.range})`;
+          el.challengeTitle.textContent = `All ${target} Top 5 League Clubs (${levelMeta.range})`;
+          el.challengeSubtitle.textContent = `${countsSummary} · ${levelMeta.span}.`;
+          el.guessInput.placeholder = 'Type any club from England, Spain, Italy, Germany, or France...';
+        }
         el.poolInfo.textContent = `${target - state.guessed.length} clubs remaining`;
-        el.guessInput.placeholder = 'Type any club from England, Spain, Italy, Germany, or France...';
       }
 
       const bestKey = state.mode === 'country' ? `c_${state.countryKey}_${state.decades}d_${target}`
         : state.mode === 'club' ? `cl_${state.clubKey}_${state.decades}d_${target}`
         : state.mode === 'seriea' ? `seriea_l${state.serieALevel}`
-        : `top5_l${state.top5Level}`;
+        : state.top5Country === 'all' ? `top5_l${state.top5Level}` : `top5_${state.top5Country}_l${state.top5Level}`;
       if (state.bests[bestKey]) {
         el.bestBadge.textContent = `Best: ${state.bests[bestKey]}`;
         el.bestBadge.classList.remove('hidden');
@@ -2219,10 +2263,38 @@
         el.quizBoard.appendChild(grid);
       } else if (state.mode === 'top5') {
         const guessedMap = new Map(state.guessed.map(g => [g.name, g]));
+        const leagues = getTop5Leagues();
+        if (leagues.length === 1) {
+          const league = leagues[0];
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5';
+          league.clubs.forEach((c, idx) => {
+            const hit = guessedMap.get(c.name);
+            const card = document.createElement('div');
+            if (hit) {
+              card.className = 'animate-pop rounded-2xl md-tonal-well p-4 flex items-center justify-between gap-2 shadow-sm';
+              card.style.borderColor = 'var(--flag-soft-border)';
+              card.innerHTML = `<span class="text-sm font-bold md-text truncate">${c.name}</span><i data-lucide="check" class="h-4 w-4 text-emerald-500 shrink-0"></i>`;
+            } else if (state.revealedMissed) {
+              card.className = 'rounded-2xl border p-4 flex items-center';
+              card.style.backgroundColor = 'var(--md-slot-missed-bg)';
+              card.style.borderColor = 'var(--md-slot-missed-border)';
+              card.style.color = 'var(--md-slot-missed-text)';
+              card.innerHTML = `<span class="text-sm font-bold truncate">${c.name}</span>`;
+            } else {
+              card.className = 'rounded-2xl border p-4 flex items-center justify-between md-text-subtle';
+              card.style.backgroundColor = 'var(--md-slot-empty-bg)';
+              card.style.borderColor = 'var(--md-outline-variant)';
+              card.innerHTML = `<span class="text-xs font-semibold tabular-nums">Club #${idx + 1}</span><span class="text-xs opacity-60 font-mono">???</span>`;
+            }
+            grid.appendChild(card);
+          });
+          el.quizBoard.appendChild(grid);
+        } else {
         const cols = document.createElement('div');
         cols.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5';
 
-        getTop5Leagues().forEach(league => {
+        leagues.forEach(league => {
           const hitCount = league.clubs.filter(c => guessedMap.has(c.name)).length;
           const col = document.createElement('div');
           col.className = 'md-card rounded-3xl p-5 flex flex-col';
@@ -2255,6 +2327,7 @@
           cols.appendChild(col);
         });
         el.quizBoard.appendChild(cols);
+        }
       }
 
       if (window.lucide) window.lucide.createIcons();
@@ -2636,6 +2709,15 @@
       saveCurrentSession();
       if (state.mode === 'country') state.countryKey = e.target.value;
       if (state.mode === 'club') state.clubKey = e.target.value;
+      loadSession(getSessionKey());
+      renderHeaderAndMeta();
+      renderBoard();
+      el.guessInput.focus();
+    });
+
+    el.top5CountrySelect.addEventListener('change', (e) => {
+      saveCurrentSession();
+      state.top5Country = e.target.value;
       loadSession(getSessionKey());
       renderHeaderAndMeta();
       renderBoard();
