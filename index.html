@@ -14,41 +14,119 @@
       --md-surface-container-low: #151c23;
       --md-surface-container: #1b232b;
       --md-surface-container-high: #222c36;
+      --md-surface-container-hover: #2a3642;
+      --md-surface-well: #0e1318;
+      --md-header-bg: rgba(14, 19, 24, 0.90);
       --md-outline-variant: rgba(148, 163, 184, 0.16);
-      --md-primary: #34d399;
-      --md-on-primary: #022c22;
-      --md-primary-container: rgba(16, 185, 129, 0.16);
+      --md-text: #f1f5f9;
+      --md-text-muted: #94a3b8;
+      --md-text-subtle: #64748b;
+      --md-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.28), 0 8px 24px rgba(0, 0, 0, 0.22);
+      --md-slot-empty-bg: rgba(21, 28, 35, 0.75);
+      --md-slot-hit-bg: rgba(16, 185, 129, 0.14);
+      --md-slot-missed-bg: rgba(136, 19, 55, 0.28);
+      --md-slot-missed-border: rgba(244, 63, 94, 0.35);
+      --md-slot-missed-text: #fecdd3;
+      --md-result-bg: linear-gradient(135deg, rgba(6, 78, 59, 0.72), #1b232b);
+      --flag-primary: #009246;
+      --flag-secondary: #ffffff;
+      --flag-tertiary: #ce2b37;
+      --flag-accent: #34d399;
+      --flag-on-accent: #022c22;
+      --flag-soft: rgba(52, 211, 153, 0.14);
+      --flag-soft-border: rgba(52, 211, 153, 0.35);
+      --flag-glow-1: rgba(0, 146, 70, 0.16);
+      --flag-glow-2: rgba(206, 43, 55, 0.10);
+    }
+    html.light {
+      --md-surface: #f3f6fa;
+      --md-surface-container-low: #ffffff;
+      --md-surface-container: #eef2f6;
+      --md-surface-container-high: #e2e8f0;
+      --md-surface-container-hover: #d5dee9;
+      --md-surface-well: #f8fafc;
+      --md-header-bg: rgba(255, 255, 255, 0.90);
+      --md-outline-variant: rgba(15, 23, 42, 0.11);
+      --md-text: #0f172a;
+      --md-text-muted: #475569;
+      --md-text-subtle: #64748b;
+      --md-card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 10px 28px rgba(15, 23, 42, 0.08);
+      --md-slot-empty-bg: #f8fafc;
+      --md-slot-hit-bg: rgba(16, 185, 129, 0.10);
+      --md-slot-missed-bg: #fff1f2;
+      --md-slot-missed-border: rgba(225, 29, 72, 0.30);
+      --md-slot-missed-text: #9f1239;
+      --md-result-bg: linear-gradient(135deg, #ecfdf5, #ffffff);
     }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: var(--md-surface);
-      color: #e6edf3;
+      color: var(--md-text);
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
     .pitch-bg {
       background-image:
-        radial-gradient(ellipse 75% 45% at 50% -5%, rgba(52, 211, 153, 0.12) 0%, transparent 65%),
-        radial-gradient(ellipse 50% 35% at 90% 10%, rgba(56, 189, 248, 0.06) 0%, transparent 60%);
+        radial-gradient(ellipse 80% 45% at 20% -5%, var(--flag-glow-1) 0%, transparent 62%),
+        radial-gradient(ellipse 70% 42% at 85% 0%, var(--flag-glow-2) 0%, transparent 60%);
+      transition: background-image 0.35s ease;
+    }
+    .md-header {
+      background-color: var(--md-header-bg);
+      border-bottom: 1px solid var(--md-outline-variant);
     }
     .md-card {
       background-color: var(--md-surface-container-low);
       border: 1px solid var(--md-outline-variant);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28), 0 8px 24px rgba(0, 0, 0, 0.22);
+      box-shadow: var(--md-card-shadow);
     }
     .md-tonal-well {
       background-color: var(--md-surface-container);
       border: 1px solid var(--md-outline-variant);
     }
+    .md-track {
+      background-color: var(--md-surface-well);
+      border: 1px solid var(--md-outline-variant);
+    }
     .md-btn-tonal {
       background-color: var(--md-surface-container-high);
       border: 1px solid var(--md-outline-variant);
+      color: var(--md-text);
       transition: background-color 0.18s cubic-bezier(0.2, 0, 0, 1), transform 0.14s ease, box-shadow 0.18s ease;
     }
     .md-btn-tonal:hover:not(:disabled) {
-      background-color: #2a3642;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      background-color: var(--md-surface-container-hover);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     }
     .md-btn-tonal:active:not(:disabled) {
       transform: scale(0.98);
+    }
+    .md-text { color: var(--md-text); }
+    .md-text-muted { color: var(--md-text-muted); }
+    .md-text-subtle { color: var(--md-text-subtle); }
+    .md-divider { border-color: var(--md-outline-variant); }
+    .md-flag-accent-btn {
+      background-color: var(--flag-accent);
+      color: var(--flag-on-accent);
+    }
+    .md-flag-accent-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    .md-flag-badge {
+      background-color: var(--flag-soft);
+      border: 1px solid var(--flag-soft-border);
+    }
+    .md-input {
+      background-color: var(--md-surface-well);
+      border: 1px solid var(--md-outline-variant);
+      color: var(--md-text);
+    }
+    .md-input:focus {
+      border-color: var(--flag-accent);
+      box-shadow: 0 0 0 4px var(--flag-soft);
+    }
+    .md-select option {
+      background-color: var(--md-surface-container-low);
+      color: var(--md-text);
     }
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -77,20 +155,21 @@
 <body class="min-h-screen pitch-bg antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
   <!-- Top App Bar (Material Design 3) -->
-  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0e1318]/90 backdrop-blur-lg">
+  <header class="sticky top-0 z-30 md-header backdrop-blur-lg">
+    <div id="flag-ribbon" class="h-1 w-full transition-all duration-300"></div>
     <div class="mx-auto max-w-7xl px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3.5">
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-400/15 border border-emerald-400/25 text-emerald-300 shadow-sm">
+        <div class="flex h-11 w-11 items-center justify-center rounded-2xl md-flag-badge shadow-sm" style="color: var(--flag-accent)">
           <i data-lucide="trophy" class="h-5 w-5"></i>
         </div>
         <div>
-          <h1 class="text-lg font-bold tracking-tight text-white leading-none">PitchMind</h1>
-          <p class="text-xs font-medium text-slate-400 mt-1">Soccer Trivia Arena · 2026 Edition</p>
+          <h1 class="text-lg font-bold tracking-tight md-text leading-none">PitchMind</h1>
+          <p class="text-xs font-medium md-text-muted mt-1">Soccer Trivia Arena · 2026 Edition</p>
         </div>
       </div>
 
       <!-- Mode Segmented Pill Bar -->
-      <nav id="mode-tabs" class="flex flex-wrap items-center gap-1.5 rounded-full bg-[#151c23] p-1.5 border border-white/10" role="tablist">
+      <nav id="mode-tabs" class="flex flex-wrap items-center gap-1.5 rounded-full md-track p-1.5" role="tablist">
         <button data-mode="country" class="mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2">
           <i data-lucide="flag" class="h-4 w-4"></i>
           <span>Country Players</span>
@@ -112,11 +191,14 @@
       <!-- Right Status Chips -->
       <div class="flex items-center gap-2.5">
         <div class="hidden sm:flex items-center gap-2 rounded-full md-tonal-well px-4 py-2 text-xs">
-          <i data-lucide="flame" class="h-4 w-4 text-amber-400"></i>
-          <span class="text-slate-400 font-medium">Streak</span>
-          <span id="streak-display" class="font-bold text-amber-300 tabular-nums text-sm">0</span>
+          <i data-lucide="flame" class="h-4 w-4 text-amber-500"></i>
+          <span class="md-text-muted font-medium">Streak</span>
+          <span id="streak-display" class="font-bold text-amber-500 tabular-nums text-sm">0</span>
         </div>
-        <button id="mute-btn" title="Toggle Sound Effects" class="p-2.5 rounded-full md-btn-tonal text-slate-200 hover:text-white">
+        <button id="theme-btn" title="Toggle Light / Dark Theme" class="p-2.5 rounded-full md-btn-tonal">
+          <i id="theme-icon" data-lucide="sun" class="h-4 w-4"></i>
+        </button>
+        <button id="mute-btn" title="Toggle Sound Effects" class="p-2.5 rounded-full md-btn-tonal">
           <i id="mute-icon" data-lucide="volume-2" class="h-4 w-4"></i>
         </button>
       </div>
@@ -129,122 +211,166 @@
     <section class="md-card rounded-[28px] p-6 sm:p-8">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div class="flex items-start gap-4 sm:gap-5">
-          <div id="challenge-badge" class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-400/15 border border-emerald-400/25 text-3xl shadow-inner">
+          <div id="challenge-badge" class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl md-flag-badge text-3xl shadow-inner">
             ⚽
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2.5">
-              <span id="challenge-kicker" class="text-xs font-bold uppercase tracking-wider text-emerald-300">Scenario 1 · National Team</span>
-              <span id="best-badge" class="text-xs font-semibold px-3 py-0.5 rounded-full bg-emerald-400/10 text-emerald-200 border border-emerald-400/25 hidden">Best: —</span>
+              <span id="challenge-kicker" class="text-xs font-bold uppercase tracking-wider" style="color: var(--flag-accent)">Scenario 1 · National Team</span>
+              <span id="best-badge" class="text-xs font-semibold px-3 py-0.5 rounded-full md-flag-badge md-text hidden">Best: —</span>
             </div>
-            <h2 id="challenge-title" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1">Name 10 Players from France</h2>
-            <p id="challenge-subtitle" class="text-sm text-slate-400 mt-1.5 leading-relaxed">Eligible window: 2006–2026 (2 decades back) · Typo-tolerant matching active</p>
+            <h2 id="challenge-title" class="text-2xl sm:text-3xl font-extrabold md-text tracking-tight mt-1">Name 10 Players from France</h2>
+            <p id="challenge-subtitle" class="text-sm md-text-muted mt-1.5 leading-relaxed">Eligible window: 2006–2026 (2 decades back) · Typo-tolerant matching active</p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex items-center gap-5 rounded-2xl md-tonal-well px-6 py-3.5">
             <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Progress</div>
-              <div class="text-xl font-extrabold text-white tabular-nums mt-0.5">
-                <span id="score-current" class="text-emerald-300">0</span>
-                <span class="text-slate-500 mx-0.5">/</span>
+              <div class="text-[11px] font-semibold uppercase tracking-wider md-text-muted">Progress</div>
+              <div class="text-xl font-extrabold md-text tabular-nums mt-0.5">
+                <span id="score-current" style="color: var(--flag-accent)">0</span>
+                <span class="md-text-subtle mx-0.5">/</span>
                 <span id="score-target">10</span>
               </div>
             </div>
-            <div class="h-9 w-px bg-white/10"></div>
+            <div class="h-9 w-px border-l md-divider"></div>
             <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Time</div>
-              <div id="timer-display" class="text-xl font-bold text-slate-100 tabular-nums mt-0.5">00:00</div>
+              <div id="timer-label" class="text-[11px] font-semibold uppercase tracking-wider md-text-muted">Pace</div>
+              <div id="timer-display" class="text-xl font-bold md-text tabular-nums mt-0.5">No Timer</div>
             </div>
           </div>
         </div>
       </div>
 
       <!-- M3 Linear Progress Indicator -->
-      <div class="mt-6 h-2.5 w-full rounded-full bg-[#0e1318] overflow-hidden border border-white/10">
-        <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-300" style="width: 0%"></div>
+      <div class="mt-6 h-2.5 w-full rounded-full md-track overflow-hidden">
+        <div id="progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%"></div>
       </div>
 
       <!-- Config & Action Toolbar -->
-      <div class="mt-6 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+      <div class="mt-6 pt-6 border-t md-divider flex flex-wrap items-center justify-between gap-4">
         <div id="player-settings" class="flex flex-wrap items-center gap-3">
           <div class="flex items-center gap-2 md-tonal-well rounded-full px-4 py-2">
-            <label for="decades-select" class="text-xs font-medium text-slate-400">Decades back:</label>
-            <select id="decades-select" class="bg-transparent text-xs font-bold text-emerald-300 focus:outline-none cursor-pointer">
-              <option value="1" class="bg-[#1b232b]">1 Decade (2016–2026)</option>
-              <option value="2" selected class="bg-[#1b232b]">2 Decades (2006–2026)</option>
-              <option value="3" class="bg-[#1b232b]">3 Decades (1996–2026)</option>
-              <option value="4" class="bg-[#1b232b]">4 Decades (1986–2026)</option>
+            <label for="decades-select" class="text-xs font-medium md-text-muted">Decades back:</label>
+            <select id="decades-select" class="md-select bg-transparent text-xs font-bold focus:outline-none cursor-pointer" style="color: var(--flag-accent)">
+              <option value="1">1 Decade (2016–2026)</option>
+              <option value="2" selected>2 Decades (2006–2026)</option>
+              <option value="3">3 Decades (1996–2026)</option>
+              <option value="4">4 Decades (1986–2026)</option>
             </select>
           </div>
 
           <div class="flex items-center gap-2 md-tonal-well rounded-full px-4 py-2">
-            <label for="target-select" class="text-xs font-medium text-slate-400">Target:</label>
-            <select id="target-select" class="bg-transparent text-xs font-bold text-emerald-300 focus:outline-none cursor-pointer">
-              <option value="5" class="bg-[#1b232b]">5 players</option>
-              <option value="10" selected class="bg-[#1b232b]">10 players</option>
-              <option value="15" class="bg-[#1b232b]">15 players</option>
-              <option value="20" class="bg-[#1b232b]">20 players</option>
+            <label for="target-select" class="text-xs font-medium md-text-muted">Target:</label>
+            <select id="target-select" class="md-select bg-transparent text-xs font-bold focus:outline-none cursor-pointer" style="color: var(--flag-accent)">
+              <option value="5">5 players</option>
+              <option value="10" selected>10 players</option>
+              <option value="15">15 players</option>
+              <option value="20">20 players</option>
             </select>
           </div>
 
           <div class="flex items-center gap-2 md-tonal-well rounded-full px-4 py-2">
-            <label for="entity-select" class="text-xs font-medium text-slate-400">Pick:</label>
-            <select id="entity-select" class="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer max-w-[170px]"></select>
+            <label for="entity-select" class="text-xs font-medium md-text-muted">Pick:</label>
+            <select id="entity-select" class="md-select bg-transparent text-xs font-bold md-text focus:outline-none cursor-pointer max-w-[170px]"></select>
           </div>
 
-          <button id="random-btn" class="px-4 py-2 rounded-full bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-400/30 text-emerald-200 text-xs font-semibold transition-all flex items-center gap-2">
+          <button id="random-btn" class="px-4 py-2 rounded-full md-flag-badge md-text text-xs font-semibold transition-all flex items-center gap-2 hover:opacity-90">
             <i data-lucide="shuffle" class="h-3.5 w-3.5"></i>
             <span>Randomize</span>
           </button>
         </div>
 
         <div id="seriea-settings" class="hidden flex flex-wrap items-center gap-2">
-          <span class="text-xs font-semibold text-slate-400 mr-1.5">Level:</span>
-          <div class="flex flex-wrap items-center gap-1 rounded-full bg-[#0e1318] p-1 border border-white/10">
+          <span class="text-xs font-semibold md-text-muted mr-1.5">Level:</span>
+          <div class="flex flex-wrap items-center gap-1 rounded-full md-track p-1">
             <button data-level="1" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 1 · 2020–2026</button>
             <button data-level="2" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 2 · 2010–2026</button>
             <button data-level="3" class="era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all">Level 3 · 2000–2026</button>
           </div>
         </div>
 
+        <!-- Timer Mode & Duration Selector -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1 rounded-full md-track p-1">
+            <button type="button" data-timer-mode="fun" class="timer-mode-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5">
+              <i data-lucide="coffee" class="h-3.5 w-3.5"></i>
+              <span>For Fun</span>
+            </button>
+            <button type="button" data-timer-mode="timed" class="timer-mode-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5">
+              <i data-lucide="timer" class="h-3.5 w-3.5"></i>
+              <span>Timed</span>
+            </button>
+          </div>
+          <div id="timer-durations" class="hidden flex flex-wrap items-center gap-1 rounded-full md-track p-1">
+            <button type="button" data-sec="60" class="timer-dur-btn px-2.5 py-1 rounded-full text-xs font-semibold transition-all">1m</button>
+            <button type="button" data-sec="120" class="timer-dur-btn px-2.5 py-1 rounded-full text-xs font-semibold transition-all">2m</button>
+            <button type="button" data-sec="180" class="timer-dur-btn px-2.5 py-1 rounded-full text-xs font-semibold transition-all">3m</button>
+            <button type="button" data-sec="300" class="timer-dur-btn px-2.5 py-1 rounded-full text-xs font-semibold transition-all">5m</button>
+            <button type="button" data-sec="600" class="timer-dur-btn px-2.5 py-1 rounded-full text-xs font-semibold transition-all">10m</button>
+          </div>
+        </div>
+
         <div class="flex flex-wrap items-center gap-2.5 ml-auto">
-          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none px-3.5 py-2 rounded-full hover:bg-white/5 transition-colors">
-            <input id="instant-toggle" type="checkbox" checked class="accent-emerald-400 rounded cursor-pointer h-4 w-4" />
+          <label class="flex items-center gap-2 text-xs md-text-muted cursor-pointer select-none px-3.5 py-2 rounded-full hover:opacity-80 transition-opacity">
+            <input id="instant-toggle" type="checkbox" checked class="rounded cursor-pointer h-4 w-4" style="accent-color: var(--flag-accent)" />
             <span>Auto-accept exact</span>
           </label>
-          <button id="hint-btn" class="px-4 py-2 rounded-full md-btn-tonal text-slate-100 text-xs font-semibold flex items-center gap-2">
-            <i data-lucide="lightbulb" class="h-3.5 w-3.5 text-amber-300"></i>
+          <button id="hint-btn" class="px-4 py-2 rounded-full md-btn-tonal text-xs font-semibold flex items-center gap-2">
+            <i data-lucide="lightbulb" class="h-3.5 w-3.5 text-amber-500"></i>
             <span>Hint</span>
           </button>
-          <button id="giveup-btn" class="px-4 py-2 rounded-full md-btn-tonal hover:bg-rose-950/70 hover:border-rose-500/40 text-slate-100 hover:text-rose-200 text-xs font-semibold flex items-center gap-2">
-            <i data-lucide="eye" class="h-3.5 w-3.5"></i>
+          <button id="giveup-btn" class="px-4 py-2 rounded-full md-btn-tonal hover:border-rose-500/40 text-xs font-semibold flex items-center gap-2">
+            <i data-lucide="eye" class="h-3.5 w-3.5 text-rose-500"></i>
             <span>Give Up</span>
           </button>
-          <button id="reset-btn" class="px-4 py-2 rounded-full md-btn-tonal text-slate-100 text-xs font-semibold flex items-center gap-2">
+          <button id="reset-btn" class="px-4 py-2 rounded-full md-btn-tonal text-xs font-semibold flex items-center gap-2">
             <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
             <span>Reset</span>
           </button>
         </div>
       </div>
 
+      <!-- Friendly First-Visit Timer Prompt -->
+      <div id="timer-prompt" class="mt-5 rounded-2xl md-tonal-well p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl md-flag-badge" style="color: var(--flag-accent)">
+            <i data-lucide="timer" class="h-4 w-4"></i>
+          </div>
+          <div>
+            <div class="text-xs sm:text-sm font-bold md-text">Play for fun or against a timer?</div>
+            <div class="text-xs md-text-muted">Default is relaxed untimed play—switch anytime or pick a countdown.</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="prompt-fun-btn" class="px-4 py-2 rounded-full md-flag-accent-btn text-xs font-bold transition-all">Play for Fun (No Timer)</button>
+          <button type="button" id="prompt-timed-btn" class="px-4 py-2 rounded-full md-btn-tonal text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="timer" class="h-3.5 w-3.5"></i>
+            <span>Play Timed (3m)</span>
+          </button>
+          <button type="button" id="prompt-dismiss-btn" title="Dismiss" class="p-1.5 rounded-full md-text-muted hover:opacity-80">
+            <i data-lucide="x" class="h-4 w-4"></i>
+          </button>
+        </div>
+      </div>
+
       <!-- M3 Search / Input Bar -->
-      <form id="guess-form" class="mt-6 relative" autocomplete="off">
+      <form id="guess-form" class="mt-5 relative" autocomplete="off">
         <div class="flex flex-col sm:flex-row gap-3">
           <div class="relative flex-1">
-            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 pointer-events-none"></i>
+            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 md-text-subtle pointer-events-none"></i>
             <input
               id="guess-input"
               type="text"
               placeholder="Type a club or player name..."
-              class="w-full rounded-full bg-[#0e1318] border border-white/15 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-400/15 pl-12 pr-5 py-3.5 text-sm sm:text-base text-white placeholder-slate-500 outline-none transition-all shadow-inner"
+              class="w-full rounded-full md-input pl-12 pr-5 py-3.5 text-sm sm:text-base placeholder-slate-400 outline-none transition-all shadow-inner"
             />
           </div>
           <button
             type="submit"
             id="submit-btn"
-            class="px-7 py-3.5 rounded-full bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98] text-[#022c22] font-bold text-sm transition-all shrink-0 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
+            class="px-7 py-3.5 rounded-full md-flag-accent-btn active:scale-[0.98] font-bold text-sm transition-all shrink-0 flex items-center justify-center gap-2 shadow-lg"
           >
             <span>Guess</span>
             <i data-lucide="corner-down-left" class="h-4 w-4"></i>
@@ -254,26 +380,26 @@
 
       <!-- Feedback Banner -->
       <div id="feedback-bar" class="mt-3.5 min-h-[24px] flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
-        <span id="feedback-text" class="text-slate-400">Type a name and press Enter. Accents and minor typos are automatically handled.</span>
-        <span id="pool-info" class="text-slate-400 font-medium tabular-nums"></span>
+        <span id="feedback-text" class="md-text-muted">Type a name and press Enter. Accents and minor typos are automatically handled.</span>
+        <span id="pool-info" class="md-text-muted font-medium tabular-nums"></span>
       </div>
     </section>
 
     <!-- Completion / Summary Banner -->
-    <section id="result-banner" class="hidden rounded-[24px] bg-gradient-to-r from-emerald-950/90 to-[#1b232b] border border-emerald-400/35 p-6 sm:p-7 animate-pop shadow-xl">
+    <section id="result-banner" class="hidden rounded-[24px] md-card p-6 sm:p-7 animate-pop" style="background: var(--md-result-bg); border-color: var(--flag-soft-border)">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
         <div class="flex items-center gap-4">
-          <div id="result-icon" class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400/20 text-2xl">🏆</div>
+          <div id="result-icon" class="flex h-12 w-12 items-center justify-center rounded-2xl md-flag-badge text-2xl">🏆</div>
           <div>
-            <h3 id="result-title" class="text-xl font-extrabold text-white">Full Time!</h3>
-            <p id="result-desc" class="text-sm text-emerald-100/80 mt-0.5"></p>
+            <h3 id="result-title" class="text-xl font-extrabold md-text">Full Time!</h3>
+            <p id="result-desc" class="text-sm md-text-muted mt-0.5"></p>
           </div>
         </div>
         <div class="flex items-center gap-3">
-          <button id="play-again-btn" class="px-5 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-[#022c22] font-bold text-xs sm:text-sm transition-colors">
+          <button id="play-again-btn" class="px-5 py-2.5 rounded-full md-flag-accent-btn font-bold text-xs sm:text-sm transition-all">
             Play Again
           </button>
-          <button id="next-random-btn" class="px-5 py-2.5 rounded-full md-btn-tonal text-white font-semibold text-xs sm:text-sm">
+          <button id="next-random-btn" class="px-5 py-2.5 rounded-full md-btn-tonal font-semibold text-xs sm:text-sm">
             Next Random
           </button>
         </div>
@@ -282,6 +408,12 @@
 
     <!-- Dynamic Quiz Board -->
     <section id="quiz-board" class="space-y-6"></section>
+
+    <!-- App Version Footer -->
+    <footer class="pt-6 pb-2 border-t md-divider flex flex-wrap items-center justify-between gap-2 text-xs md-text-subtle">
+      <span>PitchMind · Soccer Trivia Arena</span>
+      <span id="app-version" class="px-3 py-1 rounded-full md-tonal-well md-text-muted font-medium tabular-nums">v1.6.0 · 2026-12-10</span>
+    </footer>
 
   </main>
 
@@ -1424,8 +1556,50 @@
     // =========================================================================
     // 4. APPLICATION STATE & PERSISTENCE
     // =========================================================================
+    const FLAG_THEMES = {
+      france:      { colors: ['#0055A4', '#FFFFFF', '#EF4135'], accentDark: '#60a5fa', onDark: '#0f172a', accentLight: '#0055A4', onLight: '#ffffff', glow1: 'rgba(0, 85, 164, 0.22)', glow2: 'rgba(239, 65, 53, 0.14)' },
+      spain:       { colors: ['#AA151B', '#F1BF00', '#AA151B'], accentDark: '#fbbf24', onDark: '#1c1917', accentLight: '#b91c1c', onLight: '#ffffff', glow1: 'rgba(170, 21, 27, 0.20)', glow2: 'rgba(241, 191, 0, 0.14)' },
+      england:     { colors: ['#FFFFFF', '#CE1124', '#012169'], accentDark: '#f87171', onDark: '#1c1917', accentLight: '#ce1124', onLight: '#ffffff', glow1: 'rgba(206, 17, 36, 0.18)', glow2: 'rgba(1, 33, 105, 0.18)' },
+      germany:     { colors: ['#1f2937', '#DD0000', '#FFCE00'], accentDark: '#fbbf24', onDark: '#1c1917', accentLight: '#b91c1c', onLight: '#ffffff', glow1: 'rgba(221, 0, 0, 0.16)', glow2: 'rgba(255, 206, 0, 0.13)' },
+      italy:       { colors: ['#009246', '#FFFFFF', '#CE2B37'], accentDark: '#34d399', onDark: '#022c22', accentLight: '#007a3d', onLight: '#ffffff', glow1: 'rgba(0, 146, 70, 0.18)', glow2: 'rgba(206, 43, 55, 0.12)' },
+      portugal:    { colors: ['#006600', '#FF0000', '#FFCC00'], accentDark: '#4ade80', onDark: '#052e16', accentLight: '#047857', onLight: '#ffffff', glow1: 'rgba(0, 102, 0, 0.18)', glow2: 'rgba(255, 0, 0, 0.12)' },
+      netherlands: { colors: ['#AE1C28', '#FFFFFF', '#21468B'], accentDark: '#fb923c', onDark: '#1c1917', accentLight: '#ae1c28', onLight: '#ffffff', glow1: 'rgba(174, 28, 40, 0.18)', glow2: 'rgba(33, 70, 139, 0.16)' },
+      belgium:     { colors: ['#1f2937', '#FAE042', '#ED2939'], accentDark: '#facc15', onDark: '#1c1917', accentLight: '#b45309', onLight: '#ffffff', glow1: 'rgba(250, 224, 66, 0.15)', glow2: 'rgba(237, 41, 57, 0.15)' },
+      croatia:     { colors: ['#FF0000', '#FFFFFF', '#171796'], accentDark: '#f87171', onDark: '#1c1917', accentLight: '#1d4ed8', onLight: '#ffffff', glow1: 'rgba(255, 0, 0, 0.16)', glow2: 'rgba(23, 23, 150, 0.18)' },
+      europe:      { colors: ['#0055A4', '#F1BF00', '#009246', '#CE2B37'], accentDark: '#38bdf8', onDark: '#082f49', accentLight: '#0369a1', onLight: '#ffffff', glow1: 'rgba(0, 85, 164, 0.18)', glow2: 'rgba(0, 146, 70, 0.14)' }
+    };
+
+    const LEAGUE_TO_COUNTRY = {
+      'Premier League': 'england',
+      'La Liga': 'spain',
+      'Serie A': 'italy',
+      'Bundesliga': 'germany',
+      'Ligue 1': 'france'
+    };
+
+    function createEmptySession(limitSec = 180) {
+      return {
+        guessed: [],
+        revealedMissed: false,
+        finished: false,
+        streak: 0,
+        elapsedSec: 0,
+        remainingSec: limitSec,
+        timerStarted: false,
+        feedbackMsg: 'Type a name and press Enter. Accents and minor typos are automatically handled.',
+        feedbackTone: 'neutral',
+        resultTitle: 'Full Time!',
+        resultDesc: '',
+        resultIcon: '🏆'
+      };
+    }
+
     const state = {
       mode: 'seriea',
+      theme: 'dark',
+      timerMode: 'fun',
+      timerLimitSec: 180,
+      promptDismissed: false,
       serieALevel: 1,
       top5Level: 1,
       decades: 2,
@@ -1437,14 +1611,28 @@
       finished: false,
       streak: 0,
       elapsedSec: 0,
+      remainingSec: 180,
       timerId: null,
       timerStarted: false,
+      feedbackMsg: 'Type a name and press Enter. Accents and minor typos are automatically handled.',
+      feedbackTone: 'neutral',
+      resultTitle: 'Full Time!',
+      resultDesc: '',
+      resultIcon: '🏆',
+      sessions: {
+        country: createEmptySession(),
+        club: createEmptySession(),
+        seriea: createEmptySession(),
+        top5: createEmptySession()
+      },
       bests: {}
     };
 
     try {
       const saved = localStorage.getItem('pitchmind_bests_v1');
       if (saved) state.bests = JSON.parse(saved);
+      const savedTheme = localStorage.getItem('pitchmind_theme_v1');
+      if (savedTheme === 'light' || savedTheme === 'dark') state.theme = savedTheme;
     } catch (_) {}
 
     function saveBest(key, scoreText) {
@@ -1460,6 +1648,9 @@
     const el = {
       modeTabs: document.querySelectorAll('.mode-tab'),
       streakDisplay: document.getElementById('streak-display'),
+      themeBtn: document.getElementById('theme-btn'),
+      themeIcon: document.getElementById('theme-icon'),
+      flagRibbon: document.getElementById('flag-ribbon'),
       muteBtn: document.getElementById('mute-btn'),
       muteIcon: document.getElementById('mute-icon'),
       challengeBadge: document.getElementById('challenge-badge'),
@@ -1469,7 +1660,15 @@
       bestBadge: document.getElementById('best-badge'),
       scoreCurrent: document.getElementById('score-current'),
       scoreTarget: document.getElementById('score-target'),
+      timerLabel: document.getElementById('timer-label'),
       timerDisplay: document.getElementById('timer-display'),
+      timerModeBtns: document.querySelectorAll('.timer-mode-btn'),
+      timerDurations: document.getElementById('timer-durations'),
+      timerDurBtns: document.querySelectorAll('.timer-dur-btn'),
+      timerPrompt: document.getElementById('timer-prompt'),
+      promptFunBtn: document.getElementById('prompt-fun-btn'),
+      promptTimedBtn: document.getElementById('prompt-timed-btn'),
+      promptDismissBtn: document.getElementById('prompt-dismiss-btn'),
       progressBar: document.getElementById('progress-bar'),
       playerSettings: document.getElementById('player-settings'),
       eraSettings: document.getElementById('seriea-settings'),
@@ -1502,20 +1701,167 @@
       return `${m}:${s}`;
     }
 
-    function startTimer() {
-      if (state.timerStarted) return;
-      state.timerStarted = true;
+    function updateTimerDisplay() {
+      if (state.timerMode === 'fun') {
+        el.timerLabel.textContent = 'Pace';
+        el.timerDisplay.textContent = 'No Timer';
+        el.timerDisplay.className = 'text-base sm:text-lg font-bold md-text mt-1';
+      } else {
+        el.timerLabel.textContent = 'Time Left';
+        el.timerDisplay.textContent = formatTime(Math.max(0, state.remainingSec));
+        const urgent = state.remainingSec <= 15 && state.remainingSec > 0 && !state.finished;
+        el.timerDisplay.className = urgent
+          ? 'text-xl font-extrabold text-rose-500 tabular-nums mt-0.5 animate-pulse'
+          : 'text-xl font-bold md-text tabular-nums mt-0.5';
+      }
+    }
+
+    function handleTimeUp() {
+      if (state.finished) return;
+      stopTimer();
+      state.finished = true;
+      state.revealedMissed = true;
+      SoundFX.miss();
+      const target = getTargetTotal();
+      if (state.mode === 'seriea') {
+        saveBest(`seriea_l${state.serieALevel}`, `${state.guessed.length}/${target}`);
+      } else if (state.mode === 'top5') {
+        saveBest(`top5_l${state.top5Level}`, `${state.guessed.length}/${target}`);
+      }
+      state.resultIcon = '⏰';
+      state.resultTitle = "Time's Up!";
+      state.resultDesc = `You got ${state.guessed.length} out of ${target} in ${formatTime(state.timerLimitSec)}.`;
+      el.resultIcon.textContent = state.resultIcon;
+      el.resultTitle.textContent = state.resultTitle;
+      el.resultDesc.textContent = state.resultDesc;
+      el.resultBanner.classList.remove('hidden');
+      setFeedback("Time's up! Remaining answers revealed below.", 'error');
+      updateTimerDisplay();
+      renderHeaderAndMeta();
+      renderBoard();
+    }
+
+    function resumeInterval() {
       clearInterval(state.timerId);
       state.timerId = setInterval(() => {
         state.elapsedSec++;
-        el.timerDisplay.textContent = formatTime(state.elapsedSec);
+        if (state.timerMode === 'timed') {
+          state.remainingSec = Math.max(0, state.remainingSec - 1);
+          updateTimerDisplay();
+          if (state.remainingSec <= 0) {
+            handleTimeUp();
+          }
+        }
       }, 1000);
+    }
+
+    function startTimer() {
+      if (state.timerStarted && state.timerId) return;
+      state.timerStarted = true;
+      resumeInterval();
+    }
+
+    function pauseTimer() {
+      clearInterval(state.timerId);
+      state.timerId = null;
     }
 
     function stopTimer() {
       clearInterval(state.timerId);
       state.timerId = null;
       state.timerStarted = false;
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      root.classList.toggle('light', state.theme === 'light');
+      root.classList.toggle('dark', state.theme !== 'light');
+      el.themeIcon.setAttribute('data-lucide', state.theme === 'light' ? 'moon' : 'sun');
+      try { localStorage.setItem('pitchmind_theme_v1', state.theme); } catch (_) {}
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function getActiveFlagKey() {
+      if (state.mode === 'country') return state.countryKey;
+      if (state.mode === 'club') return LEAGUE_TO_COUNTRY[CLUBS[state.clubKey].league] || 'europe';
+      if (state.mode === 'seriea') return 'italy';
+      return 'europe';
+    }
+
+    function applyFlagTheme() {
+      const key = getActiveFlagKey();
+      const ft = FLAG_THEMES[key] || FLAG_THEMES.europe;
+      const root = document.documentElement.style;
+      const isLight = state.theme === 'light';
+      const accent = isLight ? ft.accentLight : ft.accentDark;
+      const onAccent = isLight ? ft.onLight : ft.onDark;
+
+      root.setProperty('--flag-primary', ft.colors[0]);
+      root.setProperty('--flag-secondary', ft.colors[1]);
+      root.setProperty('--flag-tertiary', ft.colors[2] || ft.colors[0]);
+      root.setProperty('--flag-accent', accent);
+      root.setProperty('--flag-on-accent', onAccent);
+      root.setProperty('--flag-soft', isLight ? `${accent}1a` : `${accent}24`);
+      root.setProperty('--flag-soft-border', isLight ? `${accent}44` : `${accent}55`);
+      root.setProperty('--flag-glow-1', ft.glow1);
+      root.setProperty('--flag-glow-2', ft.glow2);
+
+      const stops = ft.colors.map((c, idx) => {
+        const start = Math.round((idx / ft.colors.length) * 100);
+        const end = Math.round(((idx + 1) / ft.colors.length) * 100);
+        return `${c} ${start}%, ${c} ${end}%`;
+      }).join(', ');
+      el.flagRibbon.style.background = `linear-gradient(90deg, ${stops})`;
+      el.progressBar.style.background = `linear-gradient(90deg, ${ft.colors.join(', ')})`;
+    }
+
+    function saveCurrentSession() {
+      pauseTimer();
+      state.sessions[state.mode] = {
+        guessed: [...state.guessed],
+        revealedMissed: state.revealedMissed,
+        finished: state.finished,
+        streak: state.streak,
+        elapsedSec: state.elapsedSec,
+        remainingSec: state.remainingSec,
+        timerStarted: state.timerStarted,
+        feedbackMsg: state.feedbackMsg,
+        feedbackTone: state.feedbackTone,
+        resultTitle: state.resultTitle,
+        resultDesc: state.resultDesc,
+        resultIcon: state.resultIcon
+      };
+    }
+
+    function loadSession(mode) {
+      const sess = state.sessions[mode] || createEmptySession(state.timerLimitSec);
+      state.guessed = [...sess.guessed];
+      state.revealedMissed = sess.revealedMissed;
+      state.finished = sess.finished;
+      state.streak = sess.streak;
+      state.elapsedSec = sess.elapsedSec;
+      state.remainingSec = typeof sess.remainingSec === 'number' ? sess.remainingSec : state.timerLimitSec;
+      state.timerStarted = sess.timerStarted;
+      state.feedbackMsg = sess.feedbackMsg;
+      state.feedbackTone = sess.feedbackTone;
+      state.resultTitle = sess.resultTitle;
+      state.resultDesc = sess.resultDesc;
+      state.resultIcon = sess.resultIcon;
+
+      updateTimerDisplay();
+      el.streakDisplay.textContent = state.streak;
+      el.guessInput.value = '';
+      setFeedback(state.feedbackMsg, state.feedbackTone);
+
+      if (state.finished) {
+        el.resultIcon.textContent = state.resultIcon;
+        el.resultTitle.textContent = state.resultTitle;
+        el.resultDesc.textContent = state.resultDesc;
+        el.resultBanner.classList.remove('hidden');
+      } else {
+        el.resultBanner.classList.add('hidden');
+        if (state.timerStarted) resumeInterval();
+      }
     }
 
     function getEligiblePlayers() {
@@ -1549,12 +1895,14 @@
     }
 
     function setFeedback(msg, tone = 'neutral') {
+      state.feedbackMsg = msg;
+      state.feedbackTone = tone;
       const colors = {
-        neutral: 'text-slate-400',
-        success: 'text-emerald-400 font-semibold',
-        typo: 'text-amber-300 font-semibold',
-        warn: 'text-amber-400 font-medium',
-        error: 'text-rose-400 font-medium'
+        neutral: 'md-text-muted',
+        success: 'text-emerald-500 font-semibold',
+        typo: 'text-amber-500 font-semibold',
+        warn: 'text-amber-500 font-medium',
+        error: 'text-rose-500 font-medium'
       };
       el.feedbackText.className = `text-xs ${colors[tone] || colors.neutral}`;
       el.feedbackText.textContent = msg;
@@ -1576,7 +1924,7 @@
           const opt = document.createElement('option');
           opt.value = k;
           opt.textContent = `${v.flag} ${v.name}`;
-          opt.className = 'bg-slate-900';
+          opt.className = '';
           if (k === state.countryKey) opt.selected = true;
           el.entitySelect.appendChild(opt);
         });
@@ -1585,7 +1933,7 @@
           const opt = document.createElement('option');
           opt.value = k;
           opt.textContent = `${v.badge} ${v.name}`;
-          opt.className = 'bg-slate-900';
+          opt.className = '';
           if (k === state.clubKey) opt.selected = true;
           el.entitySelect.appendChild(opt);
         });
@@ -1593,11 +1941,13 @@
     }
 
     function renderHeaderAndMeta() {
+      applyFlagTheme();
+
       el.modeTabs.forEach(btn => {
         const active = btn.dataset.mode === state.mode;
         btn.className = active
-          ? 'mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-emerald-400 text-[#022c22] shadow-md shadow-emerald-500/20'
-          : 'mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white hover:bg-white/5';
+          ? 'mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 md-flag-accent-btn shadow-md'
+          : 'mode-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 md-text-muted hover:opacity-90';
       });
 
       const isPlayerMode = state.mode === 'country' || state.mode === 'club';
@@ -1610,10 +1960,26 @@
         el.eraLvlBtns.forEach(btn => {
           const active = Number(btn.dataset.level) === activeLvl;
           btn.className = active
-            ? 'era-lvl-btn px-4 py-1.5 rounded-full text-xs font-bold transition-all bg-emerald-400 text-[#022c22] shadow-sm'
-            : 'era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-white/5';
+            ? 'era-lvl-btn px-4 py-1.5 rounded-full text-xs font-bold transition-all md-flag-accent-btn shadow-sm'
+            : 'era-lvl-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all md-text-muted hover:opacity-90';
         });
       }
+
+      el.timerModeBtns.forEach(btn => {
+        const active = btn.dataset.timerMode === state.timerMode;
+        btn.className = active
+          ? 'timer-mode-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 md-flag-accent-btn shadow-sm'
+          : 'timer-mode-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 md-text-muted hover:opacity-90';
+      });
+      el.timerDurations.classList.toggle('hidden', state.timerMode !== 'timed');
+      el.timerDurBtns.forEach(btn => {
+        const active = Number(btn.dataset.sec) === state.timerLimitSec;
+        btn.className = active
+          ? 'timer-dur-btn px-2.5 py-1 rounded-full text-xs font-bold transition-all md-flag-accent-btn shadow-sm'
+          : 'timer-dur-btn px-2.5 py-1 rounded-full text-xs font-semibold transition-all md-text-muted hover:opacity-90';
+      });
+      el.timerPrompt.classList.toggle('hidden', state.promptDismissed || state.timerStarted || state.guessed.length > 0);
+      updateTimerDisplay();
 
       const target = getTargetTotal();
       el.scoreCurrent.textContent = state.guessed.length;
@@ -1696,29 +2062,32 @@
           const item = state.guessed[i];
           const card = document.createElement('div');
           if (item) {
-            card.className = 'animate-pop rounded-2xl bg-[#1b232b] border border-emerald-400/35 p-4 sm:p-5 flex items-center justify-between gap-3 shadow-md';
+            card.className = 'animate-pop rounded-2xl md-tonal-well p-4 sm:p-5 flex items-center justify-between gap-3 shadow-sm';
+            card.style.borderColor = 'var(--flag-soft-border)';
             card.innerHTML = `
               <div class="min-w-0">
                 <div class="flex items-center gap-2.5">
-                  <span class="text-xs font-bold text-emerald-300 tabular-nums">#${i + 1}</span>
-                  <span class="text-sm sm:text-base font-bold text-white truncate">${item.name}</span>
+                  <span class="text-xs font-bold tabular-nums" style="color: var(--flag-accent)">#${i + 1}</span>
+                  <span class="text-sm sm:text-base font-bold md-text truncate">${item.name}</span>
                 </div>
-                <div class="text-xs text-slate-400 mt-1.5 flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-full bg-white/5 text-slate-200 font-semibold">${item.pos}</span>
+                <div class="text-xs md-text-muted mt-1.5 flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full md-card md-text font-semibold">${item.pos}</span>
                   <span>${item.start}–${item.end}</span>
-                  ${item.typoMatch ? '<span class="text-amber-300 font-medium">· typo ok</span>' : ''}
+                  ${item.typoMatch ? '<span class="text-amber-500 font-medium">· typo ok</span>' : ''}
                 </div>
               </div>
-              <i data-lucide="check-circle-2" class="h-5 w-5 text-emerald-400 shrink-0"></i>
+              <i data-lucide="check-circle-2" class="h-5 w-5 text-emerald-500 shrink-0"></i>
             `;
           } else {
-            card.className = 'rounded-2xl bg-[#151c23]/70 border border-dashed border-white/10 p-4 sm:p-5 flex items-center justify-between text-slate-500';
+            card.className = 'rounded-2xl border border-dashed p-4 sm:p-5 flex items-center justify-between md-text-subtle';
+            card.style.backgroundColor = 'var(--md-slot-empty-bg)';
+            card.style.borderColor = 'var(--md-outline-variant)';
             card.innerHTML = `
               <div class="flex items-center gap-2.5">
                 <span class="text-xs font-bold tabular-nums">#${i + 1}</span>
                 <span class="text-xs font-medium">Waiting for guess...</span>
               </div>
-              <span class="h-2.5 w-2.5 rounded-full bg-white/10"></span>
+              <span class="h-2.5 w-2.5 rounded-full opacity-30 bg-current"></span>
             `;
           }
           grid.appendChild(card);
@@ -1731,13 +2100,13 @@
           const missed = eligible.filter(p => !guessedSet.has(p.name));
           if (missed.length > 0) {
             const missedBox = document.createElement('div');
-            missedBox.className = 'rounded-2xl bg-slate-900/70 border border-slate-800 p-4';
+            missedBox.className = 'rounded-2xl md-card p-5';
             missedBox.innerHTML = `
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Other Eligible Players (${missed.length})</h4>
+              <h4 class="text-xs font-bold uppercase tracking-wider md-text-muted mb-3">Other Eligible Players (${missed.length})</h4>
               <div class="flex flex-wrap gap-2">
                 ${missed.map(p => `
-                  <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300">
-                    <strong class="text-white">${p.name}</strong> <span class="text-slate-500">(${p.pos}, ${p.start}–${p.end})</span>
+                  <span class="px-3 py-1.5 rounded-full md-tonal-well text-xs md-text-muted">
+                    <strong class="md-text">${p.name}</strong> <span class="md-text-subtle">(${p.pos}, ${p.start}–${p.end})</span>
                   </span>
                 `).join('')}
               </div>
@@ -1754,25 +2123,31 @@
           const hit = guessedMap.get(team.name);
           const card = document.createElement('div');
           if (hit) {
-            card.className = 'animate-pop rounded-2xl bg-[#1b232b] border border-emerald-400/40 p-4 flex flex-col justify-between shadow-sm';
+            card.className = 'animate-pop rounded-2xl md-tonal-well p-4 flex flex-col justify-between shadow-sm';
+            card.style.borderColor = 'var(--flag-soft-border)';
             card.innerHTML = `
               <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-bold text-white truncate">${team.name}</span>
-                <i data-lucide="check" class="h-4 w-4 text-emerald-400 shrink-0"></i>
+                <span class="text-sm font-bold md-text truncate">${team.name}</span>
+                <i data-lucide="check" class="h-4 w-4 text-emerald-500 shrink-0"></i>
               </div>
-              <span class="text-xs text-slate-400 mt-1.5">${team.years}</span>
+              <span class="text-xs md-text-muted mt-1.5">${team.years}</span>
             `;
           } else if (state.revealedMissed) {
-            card.className = 'rounded-2xl bg-rose-950/30 border border-rose-500/30 p-4 flex flex-col justify-between';
+            card.className = 'rounded-2xl border p-4 flex flex-col justify-between';
+            card.style.backgroundColor = 'var(--md-slot-missed-bg)';
+            card.style.borderColor = 'var(--md-slot-missed-border)';
+            card.style.color = 'var(--md-slot-missed-text)';
             card.innerHTML = `
-              <span class="text-sm font-bold text-rose-200 truncate">${team.name}</span>
-              <span class="text-xs text-rose-300/75 mt-1.5">${team.years}</span>
+              <span class="text-sm font-bold truncate">${team.name}</span>
+              <span class="text-xs opacity-80 mt-1.5">${team.years}</span>
             `;
           } else {
-            card.className = 'rounded-2xl bg-[#151c23]/75 border border-white/10 p-4 flex items-center justify-between';
+            card.className = 'rounded-2xl border p-4 flex items-center justify-between md-text-subtle';
+            card.style.backgroundColor = 'var(--md-slot-empty-bg)';
+            card.style.borderColor = 'var(--md-outline-variant)';
             card.innerHTML = `
-              <span class="text-xs font-semibold text-slate-500 tabular-nums">Club #${idx + 1}</span>
-              <span class="text-xs text-slate-600 font-mono">???</span>
+              <span class="text-xs font-semibold tabular-nums">Club #${idx + 1}</span>
+              <span class="text-xs opacity-60 font-mono">???</span>
             `;
           }
           grid.appendChild(card);
@@ -1788,12 +2163,12 @@
           const col = document.createElement('div');
           col.className = 'md-card rounded-3xl p-5 flex flex-col';
           col.innerHTML = `
-            <div class="flex items-center justify-between pb-3.5 mb-3.5 border-b border-white/10">
+            <div class="flex items-center justify-between pb-3.5 mb-3.5 border-b md-divider">
               <div>
-                <div class="text-sm font-bold text-white">${league.name}</div>
-                <div class="text-xs text-slate-400 mt-0.5">${league.country}</div>
+                <div class="text-sm font-bold md-text">${league.name}</div>
+                <div class="text-xs md-text-muted mt-0.5">${league.country}</div>
               </div>
-              <span class="px-3 py-1 rounded-full text-xs font-bold tabular-nums ${hitCount === league.clubs.length ? 'bg-emerald-400/20 text-emerald-300' : 'bg-white/5 text-slate-200'}">
+              <span class="px-3 py-1 rounded-full text-xs font-bold tabular-nums ${hitCount === league.clubs.length ? 'bg-emerald-500/20 text-emerald-500' : 'md-tonal-well md-text'}">
                 ${hitCount}/${league.clubs.length}
               </span>
             </div>
@@ -1801,14 +2176,14 @@
               ${league.clubs.map((c, idx) => {
                 const hit = guessedMap.get(c.name);
                 if (hit) {
-                  return `<div class="animate-pop px-3.5 py-2 rounded-xl bg-emerald-400/15 border border-emerald-400/35 text-xs sm:text-sm font-semibold text-emerald-100 flex items-center justify-between gap-2">
+                  return `<div class="animate-pop px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold md-text flex items-center justify-between gap-2" style="background: var(--md-slot-hit-bg); border-color: var(--flag-soft-border)">
                     <span class="truncate">${c.name}</span>
-                    <i data-lucide="check" class="h-3.5 w-3.5 text-emerald-300 shrink-0"></i>
+                    <i data-lucide="check" class="h-3.5 w-3.5 text-emerald-500 shrink-0"></i>
                   </div>`;
                 } else if (state.revealedMissed) {
-                  return `<div class="px-3.5 py-2 rounded-xl bg-rose-950/30 border border-rose-500/25 text-xs sm:text-sm font-medium text-rose-200 truncate">${c.name}</div>`;
+                  return `<div class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium truncate" style="background: var(--md-slot-missed-bg); border-color: var(--md-slot-missed-border); color: var(--md-slot-missed-text)">${c.name}</div>`;
                 } else {
-                  return `<div class="px-3.5 py-2 rounded-xl bg-[#0e1318]/60 border border-white/5 text-xs text-slate-500 tabular-nums">#${idx + 1} · ———</div>`;
+                  return `<div class="px-3.5 py-2 rounded-xl border text-xs md-text-subtle tabular-nums" style="background: var(--md-slot-empty-bg); border-color: var(--md-outline-variant)">#${idx + 1} · ———</div>`;
                 }
               }).join('')}
             </div>
@@ -1829,6 +2204,10 @@
       const norm = normalizeText(rawInput);
       if (!norm || norm.length < 2) return;
 
+      if (!state.promptDismissed) {
+        state.promptDismissed = true;
+        el.timerPrompt.classList.add('hidden');
+      }
       startTimer();
       const alreadySet = new Set(state.guessed.map(g => g.name));
 
@@ -1979,9 +2358,12 @@
           : `top5_l${state.top5Level}`;
         saveBest(bestKey, `${target}/${target} (${timeStr})`);
 
-        el.resultIcon.textContent = '🏆';
-        el.resultTitle.textContent = 'Clean Sheet! Quiz Complete!';
-        el.resultDesc.textContent = `You nailed all ${target} in ${timeStr}.`;
+        state.resultIcon = '🏆';
+        state.resultTitle = 'Clean Sheet! Quiz Complete!';
+        state.resultDesc = `You nailed all ${target} in ${timeStr}.`;
+        el.resultIcon.textContent = state.resultIcon;
+        el.resultTitle.textContent = state.resultTitle;
+        el.resultDesc.textContent = state.resultDesc;
         el.resultBanner.classList.remove('hidden');
 
         if (typeof confetti === 'function') {
@@ -2025,9 +2407,12 @@
       } else if (state.mode === 'top5') {
         saveBest(`top5_l${state.top5Level}`, `${state.guessed.length}/${target}`);
       }
-      el.resultIcon.textContent = '📋';
-      el.resultTitle.textContent = 'Full Time — Answers Revealed';
-      el.resultDesc.textContent = `You scored ${state.guessed.length} out of ${target} in ${formatTime(state.elapsedSec)}.`;
+      state.resultIcon = '📋';
+      state.resultTitle = 'Full Time — Answers Revealed';
+      state.resultDesc = `You scored ${state.guessed.length} out of ${target} in ${formatTime(state.elapsedSec)}.`;
+      el.resultIcon.textContent = state.resultIcon;
+      el.resultTitle.textContent = state.resultTitle;
+      el.resultDesc.textContent = state.resultDesc;
       el.resultBanner.classList.remove('hidden');
       setFeedback('All remaining answers revealed below.', 'neutral');
       renderHeaderAndMeta();
@@ -2040,7 +2425,8 @@
       state.revealedMissed = false;
       state.finished = false;
       state.elapsedSec = 0;
-      el.timerDisplay.textContent = '00:00';
+      state.remainingSec = state.timerLimitSec;
+      updateTimerDisplay();
       el.guessInput.value = '';
       el.resultBanner.classList.add('hidden');
 
@@ -2066,10 +2452,58 @@
     // =========================================================================
     el.modeTabs.forEach(btn => {
       btn.addEventListener('click', () => {
-        state.mode = btn.dataset.mode;
+        const nextMode = btn.dataset.mode;
+        if (nextMode === state.mode) return;
+        saveCurrentSession();
+        state.mode = nextMode;
         populateEntitySelect();
-        resetQuiz(false);
+        loadSession(nextMode);
+        renderHeaderAndMeta();
+        renderBoard();
+        el.guessInput.focus();
       });
+    });
+
+    function setTimerMode(mode, limitSec = null) {
+      state.promptDismissed = true;
+      state.timerMode = mode;
+      if (limitSec !== null) state.timerLimitSec = limitSec;
+      if (state.timerStarted || state.guessed.length > 0 || state.finished) {
+        resetQuiz(false);
+      } else {
+        state.remainingSec = state.timerLimitSec;
+        renderHeaderAndMeta();
+      }
+    }
+
+    el.timerModeBtns.forEach(btn => {
+      btn.addEventListener('click', () => setTimerMode(btn.dataset.timerMode));
+    });
+
+    el.timerDurBtns.forEach(btn => {
+      btn.addEventListener('click', () => setTimerMode('timed', Number(btn.dataset.sec)));
+    });
+
+    el.promptFunBtn.addEventListener('click', () => {
+      setTimerMode('fun');
+      el.guessInput.focus();
+    });
+
+    el.promptTimedBtn.addEventListener('click', () => {
+      setTimerMode('timed', 180);
+      el.guessInput.focus();
+    });
+
+    el.promptDismissBtn.addEventListener('click', () => {
+      state.promptDismissed = true;
+      el.timerPrompt.classList.add('hidden');
+      el.guessInput.focus();
+    });
+
+    el.themeBtn.addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      applyFlagTheme();
     });
 
     el.decadesSelect.addEventListener('change', (e) => {
@@ -2122,6 +2556,7 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
       const countryKeys = Object.keys(COUNTRIES);
       state.countryKey = countryKeys[Math.floor(Math.random() * countryKeys.length)];
       populateEntitySelect();
