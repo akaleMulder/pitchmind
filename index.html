@@ -250,15 +250,24 @@
 
       <!-- Config & Action Toolbar -->
       <div class="mt-6 pt-6 border-t md-divider flex flex-wrap items-center justify-between gap-4">
-        <div id="player-settings" class="flex flex-wrap items-center gap-3">
-          <div class="flex items-center gap-2 md-tonal-well rounded-full px-4 py-2">
-            <label for="decades-select" class="text-xs font-medium md-text-muted">Decades back:</label>
-            <select id="decades-select" class="md-select bg-transparent text-xs font-bold focus:outline-none cursor-pointer" style="color: var(--flag-accent)">
+        <div id="player-settings" class="flex flex-wrap items-center gap-3 w-full">
+          <div id="country-tabs" class="hidden w-full flex flex-wrap items-center gap-1.5 pb-1"></div>
+
+          <div class="hidden">
+            <label for="decades-select">Decades back:</label>
+            <select id="decades-select">
               <option value="1">1 Decade (2016–2026)</option>
               <option value="2" selected>2 Decades (2006–2026)</option>
               <option value="3">3 Decades (1996–2026)</option>
               <option value="4">4 Decades (1986–2026)</option>
             </select>
+          </div>
+
+          <div id="decades-tabs" class="flex flex-wrap items-center gap-1 rounded-full md-track p-1">
+            <button type="button" data-decades="1" class="decades-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">10 Years</button>
+            <button type="button" data-decades="2" class="decades-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">20 Years</button>
+            <button type="button" data-decades="3" class="decades-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">30 Years</button>
+            <button type="button" data-decades="4" class="decades-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all">40 Years</button>
           </div>
 
           <div class="flex items-center gap-2 md-tonal-well rounded-full px-4 py-2">
@@ -271,7 +280,7 @@
             </select>
           </div>
 
-          <div class="flex items-center gap-2 md-tonal-well rounded-full px-4 py-2">
+          <div id="entity-select-wrap" class="flex items-center gap-2 md-tonal-well rounded-full px-4 py-2">
             <label for="entity-select" class="text-xs font-medium md-text-muted">Pick:</label>
             <select id="entity-select" class="md-select bg-transparent text-xs font-bold md-text focus:outline-none cursor-pointer max-w-[170px]"></select>
           </div>
@@ -412,7 +421,7 @@
     <!-- App Version Footer -->
     <footer class="pt-6 pb-2 border-t md-divider flex flex-wrap items-center justify-between gap-2 text-xs md-text-subtle">
       <span>PitchMind · Soccer Trivia Arena</span>
-      <span id="app-version" class="px-3 py-1 rounded-full md-tonal-well md-text-muted font-medium tabular-nums">v1.6.0 · 2026-12-10</span>
+      <span id="app-version" class="px-3 py-1 rounded-full md-tonal-well md-text-muted font-medium tabular-nums">v1.7.0 · 2026-12-10</span>
     </footer>
 
   </main>
@@ -1671,10 +1680,13 @@
       promptDismissBtn: document.getElementById('prompt-dismiss-btn'),
       progressBar: document.getElementById('progress-bar'),
       playerSettings: document.getElementById('player-settings'),
+      countryTabs: document.getElementById('country-tabs'),
+      decadesTabs: document.querySelectorAll('.decades-tab'),
       eraSettings: document.getElementById('seriea-settings'),
       eraLvlBtns: document.querySelectorAll('.era-lvl-btn'),
       decadesSelect: document.getElementById('decades-select'),
       targetSelect: document.getElementById('target-select'),
+      entitySelectWrap: document.getElementById('entity-select-wrap'),
       entitySelect: document.getElementById('entity-select'),
       randomBtn: document.getElementById('random-btn'),
       instantToggle: document.getElementById('instant-toggle'),
@@ -1815,9 +1827,15 @@
       el.progressBar.style.background = `linear-gradient(90deg, ${ft.colors.join(', ')})`;
     }
 
+    function getSessionKey(mode = state.mode) {
+      if (mode === 'country') return `country_${state.countryKey}`;
+      if (mode === 'club') return `club_${state.clubKey}`;
+      return mode;
+    }
+
     function saveCurrentSession() {
       pauseTimer();
-      state.sessions[state.mode] = {
+      state.sessions[getSessionKey()] = {
         guessed: [...state.guessed],
         revealedMissed: state.revealedMissed,
         finished: state.finished,
@@ -1829,12 +1847,16 @@
         feedbackTone: state.feedbackTone,
         resultTitle: state.resultTitle,
         resultDesc: state.resultDesc,
-        resultIcon: state.resultIcon
+        resultIcon: state.resultIcon,
+        decades: state.decades,
+        targetCount: state.targetCount,
+        serieALevel: state.serieALevel,
+        top5Level: state.top5Level
       };
     }
 
-    function loadSession(mode) {
-      const sess = state.sessions[mode] || createEmptySession(state.timerLimitSec);
+    function loadSession(key) {
+      const sess = state.sessions[key] || createEmptySession(state.timerLimitSec);
       state.guessed = [...sess.guessed];
       state.revealedMissed = sess.revealedMissed;
       state.finished = sess.finished;
@@ -1847,7 +1869,13 @@
       state.resultTitle = sess.resultTitle;
       state.resultDesc = sess.resultDesc;
       state.resultIcon = sess.resultIcon;
+      if (typeof sess.decades === 'number') state.decades = sess.decades;
+      if (typeof sess.targetCount === 'number') state.targetCount = sess.targetCount;
+      if (typeof sess.serieALevel === 'number') state.serieALevel = sess.serieALevel;
+      if (typeof sess.top5Level === 'number') state.top5Level = sess.top5Level;
 
+      el.decadesSelect.value = String(state.decades);
+      el.targetSelect.value = String(state.targetCount);
       updateTimerDisplay();
       el.streakDisplay.textContent = state.streak;
       el.guessInput.value = '';
@@ -1917,6 +1945,31 @@
     // =========================================================================
     // 6. RENDERING
     // =========================================================================
+    function renderCountryTabs() {
+      el.countryTabs.innerHTML = '';
+      Object.entries(COUNTRIES).forEach(([k, v]) => {
+        const active = k === state.countryKey;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.country = k;
+        btn.className = active
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 md-flag-accent-btn shadow-sm'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 md-tonal-well md-text-muted hover:opacity-90';
+        btn.innerHTML = `<span>${v.flag}</span><span>${v.name}</span>`;
+        btn.addEventListener('click', () => {
+          if (k === state.countryKey) return;
+          saveCurrentSession();
+          state.countryKey = k;
+          populateEntitySelect();
+          loadSession(getSessionKey());
+          renderHeaderAndMeta();
+          renderBoard();
+          el.guessInput.focus();
+        });
+        el.countryTabs.appendChild(btn);
+      });
+    }
+
     function populateEntitySelect() {
       el.entitySelect.innerHTML = '';
       if (state.mode === 'country') {
@@ -1928,6 +1981,7 @@
           if (k === state.countryKey) opt.selected = true;
           el.entitySelect.appendChild(opt);
         });
+        renderCountryTabs();
       } else if (state.mode === 'club') {
         Object.entries(CLUBS).forEach(([k, v]) => {
           const opt = document.createElement('option');
@@ -1953,7 +2007,17 @@
       const isPlayerMode = state.mode === 'country' || state.mode === 'club';
       const isEraMode = state.mode === 'seriea' || state.mode === 'top5';
       el.playerSettings.classList.toggle('hidden', !isPlayerMode);
+      el.countryTabs.classList.toggle('hidden', state.mode !== 'country');
+      el.entitySelectWrap.classList.toggle('hidden', state.mode !== 'club');
       el.eraSettings.classList.toggle('hidden', !isEraMode);
+
+      if (state.mode === 'country') renderCountryTabs();
+      el.decadesTabs.forEach(btn => {
+        const active = Number(btn.dataset.decades) === state.decades;
+        btn.className = active
+          ? 'decades-tab px-3.5 py-1.5 rounded-full text-xs font-bold transition-all md-flag-accent-btn shadow-sm'
+          : 'decades-tab px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all md-text-muted hover:opacity-90';
+      });
 
       if (isEraMode) {
         const activeLvl = state.mode === 'seriea' ? state.serieALevel : state.top5Level;
@@ -2450,6 +2514,47 @@
     // =========================================================================
     // 8. EVENT LISTENERS
     // =========================================================================
+    function applyEraChange() {
+      if (state.mode === 'country' || state.mode === 'club') {
+        const { minEndYear } = getEligiblePlayers();
+        state.guessed = state.guessed.filter(p => p.end >= minEndYear);
+      } else if (state.mode === 'seriea') {
+        const valid = new Set(getSerieAClubs().map(c => c.name));
+        state.guessed = state.guessed.filter(g => valid.has(g.name));
+      } else if (state.mode === 'top5') {
+        const valid = new Set();
+        getTop5Leagues().forEach(l => l.clubs.forEach(c => valid.add(c.name)));
+        state.guessed = state.guessed.filter(g => valid.has(g.name));
+      }
+
+      const target = getTargetTotal();
+      if (state.finished && !state.revealedMissed && state.guessed.length < target) {
+        state.finished = false;
+        el.resultBanner.classList.add('hidden');
+        if (state.timerStarted) resumeInterval();
+      } else if (!state.finished && state.guessed.length >= target && target > 0) {
+        checkCompletion();
+      }
+      renderHeaderAndMeta();
+      renderBoard();
+    }
+
+    function switchRandomEntity() {
+      saveCurrentSession();
+      if (state.mode === 'country') {
+        const keys = Object.keys(COUNTRIES).filter(k => k !== state.countryKey);
+        state.countryKey = keys[Math.floor(Math.random() * keys.length)];
+      } else if (state.mode === 'club') {
+        const keys = Object.keys(CLUBS).filter(k => k !== state.clubKey);
+        state.clubKey = keys[Math.floor(Math.random() * keys.length)];
+      }
+      populateEntitySelect();
+      loadSession(getSessionKey());
+      renderHeaderAndMeta();
+      renderBoard();
+      el.guessInput.focus();
+    }
+
     el.modeTabs.forEach(btn => {
       btn.addEventListener('click', () => {
         const nextMode = btn.dataset.mode;
@@ -2457,7 +2562,7 @@
         saveCurrentSession();
         state.mode = nextMode;
         populateEntitySelect();
-        loadSession(nextMode);
+        loadSession(getSessionKey(nextMode));
         renderHeaderAndMeta();
         renderBoard();
         el.guessInput.focus();
@@ -2506,32 +2611,52 @@
       applyFlagTheme();
     });
 
+    el.decadesTabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextDec = Number(btn.dataset.decades);
+        if (nextDec === state.decades) return;
+        state.decades = nextDec;
+        el.decadesSelect.value = String(nextDec);
+        applyEraChange();
+        el.guessInput.focus();
+      });
+    });
+
     el.decadesSelect.addEventListener('change', (e) => {
       state.decades = Number(e.target.value);
-      resetQuiz(false);
+      applyEraChange();
     });
 
     el.targetSelect.addEventListener('change', (e) => {
       state.targetCount = Number(e.target.value);
-      resetQuiz(false);
+      applyEraChange();
     });
 
     el.entitySelect.addEventListener('change', (e) => {
+      saveCurrentSession();
       if (state.mode === 'country') state.countryKey = e.target.value;
       if (state.mode === 'club') state.clubKey = e.target.value;
-      resetQuiz(false);
+      loadSession(getSessionKey());
+      renderHeaderAndMeta();
+      renderBoard();
+      el.guessInput.focus();
     });
 
     el.eraLvlBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         const lvl = Number(btn.dataset.level);
-        if (state.mode === 'seriea') state.serieALevel = lvl;
-        else if (state.mode === 'top5') state.top5Level = lvl;
-        resetQuiz(false);
+        if (state.mode === 'seriea' && state.serieALevel !== lvl) {
+          state.serieALevel = lvl;
+          applyEraChange();
+        } else if (state.mode === 'top5' && state.top5Level !== lvl) {
+          state.top5Level = lvl;
+          applyEraChange();
+        }
+        el.guessInput.focus();
       });
     });
 
-    el.randomBtn.addEventListener('click', () => resetQuiz(true));
+    el.randomBtn.addEventListener('click', switchRandomEntity);
     el.hintBtn.addEventListener('click', giveHint);
     el.giveupBtn.addEventListener('click', giveUp);
     el.resetBtn.addEventListener('click', () => resetQuiz(false));
